@@ -1,0 +1,1515 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Гацуурын бөмбөлөг</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lobster&family=Rubik:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: тансаг, дулаан, баяр хөөртэй хамт олны үдэшлэг
+   IDEA: зочид буудлын үүдний тансаг гацуур: хилэн тууз, алтан шигтгээ, дулаан гэрэл, гялгар шилэн бөмбөлөг
+   PICTURE: олон давхар цастай гацуур, мөнгөлөг/алтан/хилэн бөмбөлгүүд, оройд нь сургуулийн лого
+   COLOUR+TYPE: гүн маргад ногоон, бургунди хилэн, шампан алт; Lobster + Rubik
+   LAYOUT: гарчиг, гацуур + самбар, хамт олны жагсаалт; мессеж нээхэд 9:16 story харагдац */
+:root{color-scheme:light dark;--bg:light-dark(#f6f1e7,#0a1d15);--card:light-dark(#fffdf8,#10291d);--ink:light-dark(#1b241e,#f3ecdc);--mut:light-dark(#66705f,#aebba9);--red:#8e1b2b;--gold:#c9973a;--line:light-dark(#e3d8c2,#23402f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,4vw,48px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:12px;border:0;padding:0 18px;font-weight:500}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.pri{background:linear-gradient(180deg,#a82337,#7a1323);color:#fff3dc;box-shadow:inset 0 1px 0 rgb(255 255 255/.2)}.sec{background:transparent;border:1.5px solid var(--line)}
+.gold{background:linear-gradient(180deg,#f3d58a,#c9973a 55%,#9c6d1e);color:#2a1b05}
+.mut{color:var(--mut);font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header h1{font-family:Lobster,cursive;font-weight:400;font-size:clamp(34px,6vw,52px);line-height:1.05;margin:0;text-wrap:balance;color:var(--gold)}
+header p{margin:6px 0 0;max-width:62ch;color:var(--mut)}
+.stats{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:14px;font-size:15px}
+.stats b{font-size:20px;color:var(--gold)}
+.status{margin-top:10px;font-size:14px;color:var(--mut)}
+</style>
+<header class="band" style="padding-bottom:0"><div class="wrap">
+  <h1>Гацуурын бөмбөлөг</h1>
+  <p>Хамтрагч бүрийнхээ бөмбөлөгт «Чамайг бодохоор хамгийн түрүүнд юу санаанд ордог вэ?» гэдэгт хариулж урам хайрла. Гацуур асахад хүн бүр мессежээ story болгон нээж, хадгалж хуваалцана.</p>
+  <div class="stats" id="stats"></div>
+  <div class="status" id="status">Ачаалж байна…</div>
+</div></header>
+
+<style>
+.stage{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:860px){.stage{grid-template-columns:minmax(0,1fr)}}
+.treebox{position:relative;aspect-ratio:1000/1180;width:100%;max-width:760px;margin:0 auto;border-radius:24px;overflow:hidden;box-shadow:0 0 0 1px #c9973a55,0 18px 50px rgb(0 0 0/.4)}
+.treebox svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.orn{cursor:pointer;transition:transform .25s}
+.orn:hover,.orn:focus-visible{transform:scale(1.18) rotate(-4deg);outline:none}
+.orn text{font-family:Rubik,sans-serif;font-weight:700;fill:#fff8e6;stroke:rgb(0 0 0/.5);stroke-width:3px;paint-order:stroke;pointer-events:none}
+#lights,#snow,#bg{pointer-events:none}
+.fy{animation:bk 2.6s ease-in-out infinite alternate}
+.au{animation:au 14s ease-in-out infinite alternate}.au2{animation-duration:19s}
+@keyframes au{from{transform:translateX(-60px)}to{transform:translateX(60px)}}
+.tw{transform-box:fill-box;transform-origin:center;animation:twk 2.8s ease-in-out infinite}
+@keyframes twk{0%,100%{opacity:.3;transform:scale(.7)}50%{opacity:1;transform:scale(1.15)}}
+.lit .fy{animation-duration:.9s}
+@keyframes bk{from{opacity:.2}to{opacity:1}}
+.fl{animation:fall linear infinite;will-change:transform}
+#mine{pointer-events:none}
+.pr{transform-box:fill-box;transform-origin:center;animation:pring 1.8s ease-out infinite}.pr2{animation-delay:.9s}
+@keyframes pring{from{opacity:.95;transform:scale(1)}to{opacity:0;transform:scale(2.2)}}
+.mtag{animation:bob 1.4s ease-in-out infinite alternate}
+@keyframes bob{from{transform:translateY(0)}to{transform:translateY(-8px)}}
+#tb.flash #mine{animation:fl .5s ease-in-out 4 alternate}
+@keyframes fl{to{opacity:.2}}
+.myorn{display:flex;gap:14px;align-items:center;margin:4px 0 12px;padding:10px 12px;border-radius:14px;background:light-dark(#f3ecdc,#163626)}
+.myorn svg{flex:none}
+.top10{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+@media(max-width:760px){.top10{grid-template-columns:minmax(0,1fr)}}
+.top10 ol{list-style:none;margin:0;padding:0}
+.top10 li{display:grid;grid-template-columns:34px 34px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.top10 li:last-child{border:0}
+.top10 .rk{font-weight:800;text-align:center;font-size:18px;color:var(--mut)}
+.top10 .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.top10 .ct{font-weight:800;color:var(--gold);font-variant-numeric:tabular-nums}
+.top10 li.me{background:light-dark(#fbf3de,#1c3a2a);border-radius:10px}
+@keyframes fall{to{transform:translateY(1260px)}}
+.sw{animation:sway ease-in-out infinite alternate}
+@keyframes sway{from{transform:translateX(-28px)}to{transform:translateX(28px)}}
+.sp{animation:spin linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#snow .big use{filter:drop-shadow(0 0 4px rgba(190,230,255,.9))}
+@media (max-width:600px){#snow .big use{filter:none}}
+.rays{transform-origin:500px 92px;opacity:.3}
+.lit .rays{opacity:.85;animation:rot 20s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+.oglow{opacity:0;transition:opacity .6s}
+.lit .oglow{opacity:.45;animation:bk 1.8s ease-in-out infinite alternate}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.panel h2{font-size:20px;margin:0 0 8px}
+.join{display:grid;gap:12px}
+.sw{display:flex;gap:10px;flex-wrap:wrap}
+.sw button{width:46px;height:46px;padding:0;border-radius:50%;border:3px solid transparent;box-shadow:inset -7px -9px 12px rgb(0 0 0/.4),inset 7px 7px 10px rgb(255 255 255/.5),0 2px 6px rgb(0 0 0/.3)}
+.sw button[aria-pressed=true]{border-color:var(--gold);transform:scale(1.08)}
+.prog{height:10px;border-radius:6px;background:var(--line);overflow:hidden;margin:6px 0 12px}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,#f3d58a,#c9973a);width:0;transition:width .4s}
+.nudge{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.chip{background:transparent;border:1.5px solid var(--line);min-height:40px;border-radius:999px;padding:0 14px;font-size:15px}
+.own{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.link{background:none;border:0;padding:0 4px;color:var(--mut);text-decoration:underline;font-size:14px;font-weight:400}
+.file{position:relative;overflow:hidden;display:inline-flex;align-items:center;min-height:44px;border-radius:12px;padding:0 18px;font-weight:500}
+.file input{position:absolute;inset:0;opacity:0;cursor:pointer}
+</style>
+<section class="band"><div class="wrap stage">
+  <div class="treebox" id="tb"><svg id="tree" viewBox="0 0 1000 1180" role="img" aria-label="Хамт олны гацуур">
+    <defs id="defs"></defs><g id="bg"></g><g id="orns"></g><g id="lights"></g><g id="mine"></g><g id="top"></g><g id="snow"></g>
+  </svg></div>
+  <div style="display:grid;gap:18px">
+    <div class="panel" id="mePanel"><h2>Тавтай морил</h2><p class="mut">Холбогдож байна…</p></div>
+    <div class="panel" id="ownPanel" hidden>
+      <h2>Зохион байгуулагч</h2>
+      <p class="mut" style="margin:-4px 0 8px">Энэ самбарыг зөвхөн та харж байна. Оролцогчдод харагдахгүй.</p>
+      <p class="mut" id="ownTxt"></p>
+      <div class="own"><button class="pri" id="litBtn">Гацуур асаах</button><button class="sec" id="toAdmin">Нэрсийн жагсаалт ↓</button></div>
+      <div class="own">
+        <label class="sec file">Сургуулийн лого оруулах<input type="file" id="logoIn" accept="image/png,image/jpeg,image/webp,image/svg+xml"></label>
+        <button class="sec" id="logoDel" hidden>Лого хасах</button>
+      </div>
+      <p class="mut" id="logoMsg" style="margin:8px 0 0">Тунгалаг дэвсгэртэй PNG эсвэл дөрвөлжин зураг хамгийн гоё харагдана. Лого story зураг дээр ч гарна.</p>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.ppl h2{font-size:24px;margin:0 0 10px}
+.search{width:100%;min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);padding:0 14px;font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:14px}
+.pc{display:flex;align-items:center;gap:12px;text-align:start;background:var(--card);border:1px solid var(--line);padding:10px 12px;min-height:60px}
+.dot{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff8e6;font-size:14px;text-shadow:0 1px 2px rgb(0 0 0/.6);box-shadow:inset -6px -7px 10px rgb(0 0 0/.4),inset 6px 6px 9px rgb(255 255 255/.5)}
+.pc small{display:block;color:var(--mut);font-size:13px;font-weight:400}
+.pc.done{border-color:var(--gold)}
+.empty{padding:24px;text-align:center;color:var(--mut)}
+</style>
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2 style="font-size:24px;margin:0 0 12px">Шилдэг 10</h2>
+  <div class="top10"><div class="panel"><h2>💌 Хамгийн олон урам хайрласан</h2><ol id="topW"></ol></div><div class="panel"><h2>🎁 Хамгийн олон урам хүлээн авсан</h2><ol id="topR"></ol></div></div>
+</div></section>
+<section class="band ppl" style="padding-top:0"><div class="wrap">
+  <h2>Хамт олон</h2>
+  <input class="search" id="q" type="search" placeholder="Нэрээр хайх…" autocomplete="off">
+  <div class="abc" id="gAbc"></div>
+  <div class="grid" id="grid"><div class="empty">Одоогоор хэн ч нэгдээгүй байна. Холбоосоо хамт олондоо тарааж эхлээрэй.</div></div>
+  <p style="margin-top:28px;text-align:center"><button class="link" id="adminLink">Зохион байгуулагч уу? Энд дарна уу</button></p>
+</div></section>
+
+<style>
+.abc{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.abc button{min-width:40px;min-height:40px;padding:0 8px;border-radius:10px;border:1.5px solid var(--line);background:transparent;font-weight:600;font-size:15px}
+.abc button[aria-pressed=true]{background:var(--gold);color:#2a1b05;border-color:var(--gold)}
+.pick{display:flex;flex-wrap:wrap;gap:8px;max-height:260px;overflow:auto;padding:2px}
+.chip.on{background:var(--gold);border-color:var(--gold);color:#2a1b05}
+#adminSec h2{font-size:24px;margin:0 0 6px}
+.agrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:20px;align-items:start}
+@media(max-width:860px){.agrid{grid-template-columns:minmax(0,1fr)}}
+#aNames{width:100%;min-height:220px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);padding:12px;font-size:16px;resize:vertical}
+.filt{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.filt button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#2a1b05}
+.arow{display:grid;grid-template-columns:38px minmax(0,1fr) auto auto auto auto;gap:8px 10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.aname{width:100%;min-height:42px;border:1.5px solid transparent;border-radius:10px;background:transparent;padding:0 8px;font-size:16px}
+.aname:hover,.aname:focus{border-color:var(--line);background:var(--bg)}
+.tag{font-size:13px;padding:3px 10px;border-radius:999px;background:var(--line);white-space:nowrap}
+.tag.ok{background:#0f6b4733;color:light-dark(#0f6b47,#7fd1a8)}
+.num{font-size:14px;color:var(--mut);white-space:nowrap;font-variant-numeric:tabular-nums}
+.aact{display:flex;gap:6px;justify-content:flex-end}
+#aList{max-height:760px;overflow:auto;padding-right:4px}
+.aact button{min-height:38px;padding:0 12px;font-size:14px}
+.acf{grid-column:1/-1}
+@media(max-width:1000px){.arow{grid-template-columns:38px minmax(0,1fr) auto auto auto}.aact{grid-column:2/-1;justify-content:flex-start;flex-wrap:wrap}}
+@media(max-width:600px){.arow{grid-template-columns:38px minmax(0,1fr) auto}.arow .num{display:none}}
+</style>
+<section class="band" id="adminSec" hidden style="border-top:1px solid var(--line)"><div class="wrap">
+  <h2>Админ: нэрсийн жагсаалт</h2>
+  <div class="stats" id="aStats"></div>
+  <div class="agrid" style="margin-top:18px">
+    <div class="panel">
+      <h2>Нэр нэмэх</h2>
+      <p class="mut" style="margin-top:0">Нэг мөрөнд нэг нэр. Excel эсвэл Google Sheets-ийн баганаас хуулж буулгаж болно. Давхардсан нэрийг автоматаар алгасна.</p>
+      <textarea id="aNames" placeholder="Бат-Эрдэнэ&#10;Сарантуяа&#10;Ганбаатар"></textarea>
+      <div class="acts"><button class="pri" id="aAdd">Жагсаалтад нэмэх</button></div>
+      <p class="mut" id="aMsg"></p>
+    </div>
+    <div class="panel">
+      <h2>Хамт олон</h2>
+      <input class="search" id="aq" type="search" placeholder="Нэрээр хайх…" autocomplete="off">
+      <div class="filt" id="aFilt"><button class="chip" data-f="all">Бүгд</button><button class="chip" data-f="nojoin">Нэгдээгүй</button><button class="chip" data-f="zero">Мессеж аваагүй</button><button class="chip" data-f="silent">Нэгдсэн ч бичээгүй</button></div>
+      <div class="abc" id="aAbc"></div>
+      <p class="mut" style="margin:0 0 4px">↓ ирсэн мессеж · ↑ бичсэн мессеж. Нэрэн дээр дарж засна. «Салгах» нь буруу хүн сонгосон эсвэл утсаа сольсон үед нэрийг дахин сонгох боломжтой болгоно.</p>
+      <div id="aList"></div>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.modal{position:fixed;inset:0;background:rgb(0 0 0/.6);display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
+.modal.on{display:flex}
+.box{background:var(--card);color:var(--ink);border-radius:20px;width:min(560px,100%);max-height:90vh;overflow:auto;padding:22px;border:1px solid #c9973a66}
+.box h3{font-family:Lobster,cursive;font-weight:400;font-size:32px;margin:0 0 4px;line-height:1.1;color:var(--gold)}
+.box textarea,.box input[type=text]{width:100%;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);padding:12px;font-size:16px}
+.box textarea{min-height:110px;resize:vertical}
+.box label{display:block;font-weight:500;margin:14px 0 6px}
+.chk{display:flex;align-items:center;gap:10px;margin-top:12px;font-weight:400}
+.chk input{width:22px;height:22px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;align-items:center}
+.confirm{background:light-dark(#fbeaea,#3a1218);border-radius:12px;padding:12px;margin-top:14px}
+.row{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.row p{margin:0;flex:1;font-size:14px;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.row b{display:block;font-size:15px}
+.row button{min-height:40px;padding:0 12px;font-size:14px}
+</style>
+<style>
+/* гацуурын дэлгэц: бүтэн дэлгэцийн өвлийн шөнийн тосгон, Өвлийн өвгөн хөтөлнө */
+.ptree{position:fixed;inset:0;display:none;z-index:8;color:#fff;background:#0b1e40;overflow:hidden}
+.ptree.on{display:block}
+.pbg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.psnow{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.psnow i{position:absolute;top:-12px;border-radius:50%;background:#fff;animation:pfall linear infinite;will-change:transform}
+@keyframes pfall{to{transform:translate3d(30px,108vh,0)}}
+.pbox{position:relative;height:100%;max-width:820px;margin:0 auto;display:flex;flex-direction:column;overflow-y:auto;padding:max(10px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+.ptop{display:flex;align-items:center;gap:12px;width:100%;max-width:460px;margin:0 auto;flex:none}
+.pround{width:46px;height:46px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;flex:none;background:rgb(20 40 80/.45);border:1.5px solid rgb(255 255 255/.6);color:#fff;box-shadow:0 3px 10px rgb(0 0 0/.25)}
+.pround svg{width:22px;height:22px}
+.pprog{flex:1;height:12px;border-radius:8px;background:rgb(255 255 255/.3);overflow:hidden;box-shadow:inset 0 1px 3px rgb(0 0 0/.3)}
+.pprog i{display:block;height:100%;width:0;border-radius:8px;background:linear-gradient(180deg,#8af59a,#2fb653);transition:width .5s}
+.ptree:not(.pk):not(.own) .pprog{visibility:hidden}
+.pguide{display:flex;align-items:center;gap:12px;width:100%;max-width:460px;margin:12px auto 0;flex:none}
+.pguide>svg{flex:none;width:62px;height:62px}
+.bubble{position:relative;margin:0;background:#fff;color:#14223d;font-weight:700;font-size:16px;line-height:1.3;padding:10px 14px;border-radius:16px;box-shadow:0 6px 18px rgb(0 0 0/.28)}
+.bubble::before{content:"";position:absolute;left:-9px;top:50%;margin-top:-9px;border:9px solid transparent;border-right-color:#fff;border-left:0}
+.phead{text-align:center;margin:12px 0 0;flex:none}
+.phead h3{font:800 clamp(26px,6vw,38px)/1.1 Rubik,system-ui,sans-serif;margin:0;color:#fff;text-shadow:0 2px 12px rgb(0 0 0/.6)}
+.ptree .mut{color:#f1f5ff;font-size:15px;margin:6px 0 0;text-shadow:0 1px 6px rgb(0 0 0/.7)}
+.pfig{position:relative;flex:1 1 auto;min-height:260px;margin:4px 0;container-type:size}
+.pfig>svg{position:absolute;inset:0;width:100%;height:100%}
+.porn{cursor:pointer;transition:transform .2s}.porn:hover,.porn:focus-visible{transform:scale(1.15);outline:none}
+.ptree.pk .pfig>svg{display:none}
+.pktrack,.parr,.pklabel,.pkdots{display:none}
+.ptree.pk .pktrack{display:flex;position:absolute;inset:0;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;padding-inline:calc(50% - min(58cqw,56cqh)/2)}
+.pktrack::-webkit-scrollbar{display:none}
+.pks{flex:none;width:min(58cqw,56cqh);height:100%;scroll-snap-align:center;position:relative;cursor:pointer}
+.pkt{position:absolute;left:0;right:0;bottom:15cqh;transform-origin:50% 100%;will-change:transform}
+.pkt::after{content:"";position:absolute;left:-28%;right:-28%;bottom:-5%;height:14%;background:radial-gradient(closest-side,#fff,rgb(244 239 255/.7) 55%,rgb(244 239 255/0));z-index:-1}
+.pkt img{display:block;width:100%;aspect-ratio:3/4}
+.pkt img:not([src]){visibility:hidden}
+.ptree.pk .parr{display:grid;place-items:center;position:absolute;top:44%;z-index:20;width:46px;height:46px;min-height:0;padding:0;border-radius:50%;background:rgb(255 255 255/.9);color:#1b2a4a;border:0;box-shadow:0 4px 14px rgb(0 0 0/.3)}
+.parr svg{width:22px;height:22px}
+#pkPrev{left:max(2px,calc(50% - min(58cqw,56cqh)/2 - 30px))}#pkNext{right:max(2px,calc(50% - min(58cqw,56cqh)/2 - 30px))}
+.ptree.pk .pklabel{display:flex;align-items:center;gap:8px;position:absolute;left:50%;bottom:6.5cqh;transform:translateX(-50%);z-index:20;background:rgb(255 255 255/.95);color:#14223d;font-weight:800;font-size:18px;padding:8px 16px;border-radius:999px;white-space:nowrap;box-shadow:0 4px 14px rgb(0 0 0/.25)}
+.pkb{background:#2fb653;color:#fff;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px}
+.ptree.pk .pkdots{display:flex;gap:4px;position:absolute;left:50%;bottom:0;transform:translateX(-50%);z-index:20}
+.pkdots button{width:22px;height:22px;min-height:0;padding:0;border:0;box-shadow:none;border-radius:50%;background:none;display:grid;place-items:center}
+.pkdots button::before{content:"";width:8px;height:8px;border-radius:4px;background:rgb(255 255 255/.6);transition:width .25s}
+.pkdots button.on::before{width:20px;background:#fff}
+.pacts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;width:100%;max-width:460px;margin:0 auto;flex:none}
+.ptree .gold,.ptree .pri{flex:1 1 100%;min-height:58px;border-radius:18px;font-size:19px;font-weight:800;color:#fff;background:linear-gradient(180deg,#63e37e,#27ad4c 60%,#1f9440);box-shadow:inset 0 2px 0 rgb(255 255 255/.35),0 5px 0 #157233,0 12px 24px rgb(0 0 0/.3);text-shadow:0 1px 2px rgb(0 0 0/.3)}
+.ptree .gold:active,.ptree .pri:active{transform:translateY(3px);box-shadow:inset 0 2px 0 rgb(255 255 255/.35),0 2px 0 #157233,0 6px 14px rgb(0 0 0/.3)}
+.ptree .gold:disabled{opacity:.7}
+.ptree .sec{flex:1 1 auto;min-height:50px;border-radius:16px;background:rgb(20 40 80/.5);border:1.5px solid rgb(255 255 255/.6);color:#fff;font-weight:700}
+#ptMsg{text-align:center;min-height:20px;margin:6px 0 0;flex:none}
+.pnar{display:none}@media(max-aspect-ratio:3/4){.pnar{display:inline}}
+@media(max-height:620px){.pguide{display:none}.pfig{min-height:200px}}
+@media(prefers-reduced-motion:reduce){.psnow{display:none}}
+</style>
+<div class="ptree" id="ptree" role="dialog" aria-modal="true" aria-labelledby="ptName">
+  <svg class="pbg" id="ptBg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+  <div class="psnow" id="ptSnow" aria-hidden="true"></div>
+  <div class="pbox">
+    <div class="ptop">
+      <button class="pround" id="ptClose" aria-label="Буцах"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="pprog" aria-hidden="true"><i id="ptProg"></i></div>
+      <button class="pround" id="ptSound" aria-label="Дуу" aria-pressed="true"></button>
+    </div>
+    <div class="pguide">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="61" rx="17" ry="3" fill="#000" opacity=".2"/>
+        <path d="M13 40 Q12 60 32 61 Q52 60 51 40 Q44 48 32 48 Q20 48 13 40Z" fill="#fff"/><path d="M32 48 Q44 48 51 40 Q52 60 32 61Z" fill="#dfe5f0"/>
+        <circle cx="32" cy="35" r="13" fill="#f4c9a8"/><path d="M32 22 A13 13 0 0 1 45 35 A13 13 0 0 1 36 47 Q42 36 32 22Z" fill="#e4b08d"/>
+        <circle cx="24.5" cy="38" r="3" fill="#f19a8f" opacity=".75"/><circle cx="39.5" cy="38" r="3" fill="#f19a8f" opacity=".75"/>
+        <circle cx="27.5" cy="33" r="1.7" fill="#2a1a12"/><circle cx="36.5" cy="33" r="1.7" fill="#2a1a12"/>
+        <path d="M24.5 29.5 q3 -2 6 0 M33.5 29.5 q3 -2 6 0" stroke="#fff" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+        <ellipse cx="27.5" cy="42.5" rx="5.5" ry="3" fill="#fff"/><ellipse cx="36.5" cy="42.5" rx="5.5" ry="3" fill="#fff"/><circle cx="32" cy="39" r="2.8" fill="#e58e78"/>
+        <path d="M17 26 Q20 4 42 7 Q55 10 56 24 L51 25 Q48 15 39 15 Q25 15 22 27Z" fill="#d62f3a"/><path d="M39 15 Q48 15 51 25 L56 24 Q55 10 42 7 Q50 12 39 15Z" fill="#a81e2a"/>
+        <rect x="15" y="23" width="34" height="8" rx="4" fill="#fff"/><rect x="32" y="23" width="17" height="8" rx="4" fill="#e3e8f2"/><circle cx="55" cy="25" r="5" fill="#fff"/></svg>
+      <p class="bubble" id="ptSay"></p>
+    </div>
+    <div class="phead"><h3 id="ptName"></h3><p class="mut" id="ptSub"></p></div>
+    <div class="pfig"><svg id="ptSvg" viewBox="0 0 600 700"></svg>
+      <div class="pktrack" id="pkTrack"></div>
+      <button class="parr" id="pkPrev" aria-label="Өмнөх"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button class="parr" id="pkNext" aria-label="Дараах"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+      <div class="pklabel" id="pkLabel" aria-live="polite"></div><div class="pkdots" id="pkDots"></div></div>
+    <div class="pacts" id="ptActs"></div><p class="mut" id="ptMsg"></p>
+  </div>
+</div>
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="box" id="box"></div></div>
+
+<style>
+.story{position:fixed;inset:0;background:#050b08;display:none;flex-direction:column;align-items:center;justify-content:center;z-index:10;padding:10px}
+.story.on{display:flex}
+.sframe{position:relative;height:min(calc(100vh - 110px),1920px);aspect-ratio:9/16;max-width:100%;border-radius:16px;overflow:hidden;box-shadow:0 0 0 1px #c9973a55}
+.sframe canvas{width:100%;height:100%;display:block}
+.bars{position:absolute;top:10px;left:10px;right:10px;display:flex;gap:4px}
+.bars i{flex:1;height:3px;border-radius:2px;background:rgb(255 255 255/.3)}
+.bars i.on{background:#fff}
+.tapL,.tapR{position:absolute;top:0;bottom:0;width:38%;background:none;border:0;border-radius:0}
+.tapL{left:0}.tapR{right:0}
+.sbar{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;justify-content:center}
+.sbar button{min-width:44px}
+.sbar .sec{color:#f3ecdc;border-color:#ffffff33}
+.smsg{color:#cfc6b2;font-size:13px;margin-top:6px;min-height:18px;text-align:center}
+</style>
+<div class="story" id="story" role="dialog" aria-modal="true" aria-label="Story">
+  <div class="sframe" id="sframe"><canvas id="cv" width="1080" height="1920"></canvas><div class="bars" id="bars"></div>
+    <button class="tapL" id="sPrev" aria-label="Өмнөх"></button><button class="tapR" id="sNext" aria-label="Дараах"></button></div>
+  <div class="sbar"><button class="sec" id="sPrev2" aria-label="Өмнөх">‹</button><button class="gold" id="sShare" hidden>Хуваалцах</button><button class="gold" id="sSave">Зураг татах</button><button class="sec" id="sNext2" aria-label="Дараах">›</button><button class="sec" id="sClose">Хаах</button></div>
+  <div class="smsg" id="smsg">1080×1920 хэмжээтэй, Facebook story-д яг тохирно</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js" onerror="void 0"></script>
+<script>
+{
+const COLS=['#ff3d6e','#ffb627','#2f7bff','#00c2a8','#b45cff','#ff7a1a','#ff5ec4','#dfe6f0'];
+/* өмнөх хувилбаруудын өнгө → ижил байрлалын шинэ өнгө */
+const PREV=[['#8e1b2b','#c9973a','#1f4fa8','#0f6b47','#efe6d2','#d98c7a','#b9c0cc','#2a1f4f'],['#d62f3a','#e8b33a','#2f8fd6','#e0559a','#e9ecef','#3fae5a','#f07a24','#8a4fd6']];
+const ACC=['#ffd23f','#ffffff','#3ee6ff','#ff4fa3','#9dff4a','#ff8a3d'];
+const CONF={1:0,7:1,6:3,5:5,3:2,2:2};
+/* Монгол хээ: өлзий, эвэр угалз, үүлэн хээ, цэцэг, түмэн наст */
+const MOT=['M0 -9 L9 0 L0 9 L-9 0Z M-4.5 -4.5 L4.5 4.5 M4.5 -4.5 L-4.5 4.5 M-2.2 -6.8 L6.8 2.2 M2.2 -6.8 L-6.8 2.2 M-6.8 -2.2 L2.2 6.8 M6.8 -2.2 L-2.2 6.8 M-2 -10.5 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0 M-2 10.5 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0 M-12.5 0 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0 M8.5 0 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0',
+ 'M0 8 C0 1 -7 -1 -7 -5 C-7 -9 -2 -9 -2 -6 C-2 -4 -4.5 -4 -4.5 -5.5 M0 8 C0 1 7 -1 7 -5 C7 -9 2 -9 2 -6 C2 -4 4.5 -4 4.5 -5.5 M-4 8 H4',
+ 'M-8 3 C-9 -2 -4 -4 -2.5 -1 C-3 -6 3 -6 2.5 -1 C4 -4 9 -2 8 3 Z M-5 3 C-5 0 -2 0 -2 2 M5 3 C5 0 2 0 2 2',
+ 'M0 0 C-3 -3 -3 -8 0 -9 C3 -8 3 -3 0 0 C3 -3 8 -3 9 0 C8 3 3 3 0 0 C3 3 3 8 0 9 C-3 8 -3 3 0 0 C-3 3 -8 3 -9 0 C-8 -3 -3 -3 0 0Z',
+ 'M-8 8 V-8 H8 V8 H-4 V-4 H4 V4 H0 V0'];
+const hsh=t=>{let x=2166136261;for(const ch of String(t))x=Math.imul(x^ch.codePointAt(0),16777619);return x>>>0};
+/* бөмбөлөг бүрийн дахин давтагдашгүй хослол: хээ, хүрээ, өнгө, эргэлт */
+function style(id,i){const H=hsh(id);let ai=(H>>>3)%ACC.length;if(ai===CONF[i])ai=(ai+1)%ACC.length;
+  return{ai,ac:ACC[ai],band:(H>>>7)%4,mot:(H>>>11)%MOT.length,rot:((H>>>15)%8)*45,glit:(H>>>19)%3===0}}
+const CNAME=['Шүрэн улаан','Нарлаг шар','Цахилгаан цэнхэр','Оюу','Ягаан нил','Улбар шар','Ягаан','Мөнгө'];
+const PROMPTS=['Чамтай ажиллахад хамгийн таатай нь…','Чиний хийсэн нэг зүйлд би талархдаг…','Чамайг бодохоор инээд хүрдэг нь…','Ирэх онд чамд хүсэх зүйл…'];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* Тохиргоо config.js файлаас уншина. index.html-ийг шинэчлэхэд config.js-д хүрэх шаардлагагүй. */
+const CFG=window.GATSUUR_CONFIG||{
+  url:'https://zdpnaeezxmcxcuflzwid.supabase.co',
+  key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpkcG5hZWV6eG1jeGN1Zmx6d2lkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4NjE1MDksImV4cCI6MjExMjQzNzUwOX0.BOEe8HduXYHyzho9naVUpEwXZjmudfH8lTkt3pRTyvo'
+};
+const SUPABASE_URL=String(CFG.url||'').trim().replace(/\/(rest|auth)\/v1.*$/,'').replace(/\/+$/,'');
+const SUPABASE_ANON_KEY=String(CFG.key||'').trim();
+let sb=null,uid=null,me=null,isAdmin=false;   /* uid = төхөөрөмжийн нэвтрэлт, me = миний нэрийн id */
+let people={},counts={},myMap={},lit=false,logo='',col=COLS[0],prog=[],aFilter='all';
+const ci=c=>{c=String(c||'').toLowerCase();let i=COLS.indexOf(c);for(const P of PREV)if(i<0)i=P.indexOf(c);return i<0?0:i};
+const logoOk=()=>/^https:\/\/[^\s"'<>]+$/.test(logo||'');
+const nm=id=>(people[id]&&people[id].name)||'Хамтрагч';
+const nc=id=>counts[id]||0;
+const mine=()=>myMap;
+/* Монгол цагаан толгойн дараалал: А…О Ө…У Ү…Я. Овгийн үсгийг (Н.) алгасаж өөрийн нэрээр эрэмбэлнэ */
+const AB='АБВГДЕЁЖЗИЙКЛМНОӨПРСТУҮФХЦЧШЩЪЫЬЭЮЯ';
+/* Латин үсгээр андуурч бичсэн (A, O, Y…) болон зай, цэг, зураасыг хайлтад тооцохгүй */
+const LAT={A:'А',B:'В',E:'Е',K:'К',M:'М',H:'Н',O:'О',P:'Р',C:'С',T:'Т',X:'Х',Y:'Ү',a:'а',e:'е',o:'о',p:'р',c:'с',x:'х',y:'у',k:'к',m:'м',t:'т',h:'н'};
+const cyr=t=>String(t||'').replace(/[A-Za-z]/g,ch=>LAT[ch]||ch).replace(/ё/g,'е').replace(/Ё/g,'Е');
+const norm=t=>cyr(t).toLowerCase().replace(/[\s.\-‐–_]/g,'');
+const match=(name,q)=>{if(!q)return true;const n=norm(name),k=norm(q);return n.includes(k)||norm(given(name)).startsWith(k)};
+const given=n=>String(n||'').trim().replace(/^[^\s.]{1,3}\.\s*/,'');
+const akey=n=>[...cyr(given(n)).toUpperCase()].map(ch=>{const k=AB.indexOf(ch);return k<0?(ch<'А'?' ':'~')+ch:String.fromCharCode(0x4e00+k)}).join('');
+const azCmp=(x,y)=>{const a=akey(x),b=akey(y);return a<b?-1:a>b?1:String(x).localeCompare(String(y))};
+const letterOf=n=>{const c=(cyr(given(n))[0]||'').toUpperCase();return AB.includes(c)?c:'#'};
+let gLet='',jLet='',aLet='';
+function abcBar(names,cur,scope){const have=new Set(names.map(letterOf));
+  return `<button data-abc="" data-sc="${scope}" aria-pressed="${!cur}">Бүгд</button>`+[...AB,'#'].filter(c=>have.has(c)).map(c=>`<button data-abc="${c}" data-sc="${scope}" aria-pressed="${cur===c}">${c}</button>`).join('')}
+function orderAZ(){return Object.keys(people).sort((a,b)=>azCmp(nm(a),nm(b)))}
+function order(){return Object.keys(people).sort((a,b)=>String(people[a].created_at).localeCompare(String(people[b].created_at))||nm(a).localeCompare(nm(b)))}
+
+const mix=(h,f)=>{const n=parseInt(h.slice(1),16),r=n>>16,g=n>>8&255,b=n&255,t=f>0?255:0,a=Math.abs(f);
+  return '#'+[r,g,b].map(v=>Math.round(v+(t-v)*a).toString(16).padStart(2,'0')).join('')};
+let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return(seed-1)/2147483646};
+const TOP=170,BASE=1010,tw=y=>Math.max(0,(y-TOP+30)/(BASE-TOP+30)*450);
+/* ---------- үзэгдэл ---------- */
+function scene(){
+  const LC=['#ff4fa3','#3ee6ff','#ffd23f','#9dff4a','#b07cff','#ff8a3d'];
+  let d=`<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#140a3a"/><stop offset=".45" stop-color="#1b1f6b"/><stop offset=".8" stop-color="#0f3a6e"/><stop offset="1" stop-color="#1b5a7a"/></linearGradient>
+  <linearGradient id="au1" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3effc1" stop-opacity="0"/><stop offset=".3" stop-color="#3effc1" stop-opacity=".55"/><stop offset=".65" stop-color="#3ee6ff" stop-opacity=".45"/><stop offset="1" stop-color="#b07cff" stop-opacity="0"/></linearGradient>
+  <linearGradient id="au2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff4fa3" stop-opacity="0"/><stop offset=".4" stop-color="#ff4fa3" stop-opacity=".35"/><stop offset=".75" stop-color="#b07cff" stop-opacity=".4"/><stop offset="1" stop-color="#3ee6ff" stop-opacity="0"/></linearGradient>
+  <linearGradient id="auv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity="1"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  <mask id="aum"><rect width="1000" height="600" fill="url(#auv)"/></mask>
+  <radialGradient id="halo" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ff9ad5" stop-opacity=".32"/><stop offset=".5" stop-color="#7a6bff" stop-opacity=".14"/><stop offset="1" stop-color="#7a6bff" stop-opacity="0"/></radialGradient>
+  <linearGradient id="nd" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#05423a"/><stop offset=".3" stop-color="#11a77a"/><stop offset=".48" stop-color="#19c08a"/><stop offset=".7" stop-color="#0b7f63"/><stop offset="1" stop-color="#04332f"/></linearGradient>
+  <linearGradient id="nd2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#002a2a" stop-opacity="0"/><stop offset="1" stop-color="#002a2a" stop-opacity=".45"/></linearGradient>
+  <linearGradient id="trk" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4a2a18"/><stop offset=".5" stop-color="#8f5a30"/><stop offset="1" stop-color="#3a2012"/></linearGradient>
+  <linearGradient id="gd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6c8"/><stop offset=".3" stop-color="#ffd23f"/><stop offset=".6" stop-color="#e6a419"/><stop offset=".8" stop-color="#ffe27a"/><stop offset="1" stop-color="#b9790c"/></linearGradient>
+  <linearGradient id="rb" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff3d6e"/><stop offset=".35" stop-color="#ff4fa3"/><stop offset=".7" stop-color="#ff8a3d"/><stop offset="1" stop-color="#ffd23f"/></linearGradient>
+  <linearGradient id="rb2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3ee6ff"/><stop offset=".5" stop-color="#7a6bff"/><stop offset="1" stop-color="#ff4fa3"/></linearGradient>
+  <linearGradient id="rbw" x1="0" y1="0" x2="1" y2="0">${LC.map((c,i)=>`<stop offset="${(i/(LC.length-1)).toFixed(2)}" stop-color="${c}"/>`).join('')}</linearGradient>
+  <linearGradient id="vel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7ab8"/><stop offset=".5" stop-color="#ff3d8b"/><stop offset="1" stop-color="#b3125a"/></linearGradient>
+  <linearGradient id="snowg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8e4ff"/><stop offset="1" stop-color="#ffffff"/></linearGradient>
+  <radialGradient id="sh" cx=".3" cy=".26" r=".6"><stop offset="0" stop-color="#fff" stop-opacity="1"/><stop offset=".12" stop-color="#fff" stop-opacity=".55"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/></radialGradient>
+  <radialGradient id="rim" cx=".5" cy=".5" r=".5"><stop offset=".78" stop-color="#fff" stop-opacity="0"/><stop offset=".97" stop-color="#e6f4ff" stop-opacity=".4"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+  ${LC.map((c,i)=>`<radialGradient id="L${i}"><stop offset="0" stop-color="#fff"/><stop offset=".22" stop-color="${c}" stop-opacity=".95"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`).join('')}
+  <radialGradient id="og"><stop offset="0" stop-color="#fff2b0" stop-opacity=".9"/><stop offset="1" stop-color="#ffb0e0" stop-opacity="0"/></radialGradient>
+  <pattern id="glit" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".9" fill="#fff"/><circle cx="6.5" cy="5" r=".6" fill="#fff"/><circle cx="3.5" cy="7.5" r=".5" fill="#fff"/></pattern>
+  <linearGradient id="kh" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#bfe6ff"/><stop offset=".3" stop-color="#6cc3ff"/><stop offset=".55" stop-color="#e6f6ff"/><stop offset=".8" stop-color="#4aa8f0"/><stop offset="1" stop-color="#a8dcff"/></linearGradient>
+  <linearGradient id="felt" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fffaf0"/><stop offset=".6" stop-color="#efe7d8"/><stop offset="1" stop-color="#c9c0d8"/></linearGradient>
+  <radialGradient id="door"><stop offset="0" stop-color="#ffe08a"/><stop offset=".4" stop-color="#ff9d2e" stop-opacity=".7"/><stop offset="1" stop-color="#ff9d2e" stop-opacity="0"/></radialGradient>
+  ${MOT.map((p,j)=>`<g id="m${j}" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="${p}"/></g>`).join('')}
+  ${ACC.map((c,j)=>`<pattern id="al${j}" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M0 8 H2.5 V2 H7.5 V5 H5" fill="none" stroke="${c}" stroke-width="1.5"/></pattern>`).join('')}
+  <clipPath id="logoClip"><circle cx="500" cy="92" r="58"/></clipPath>`;
+  COLS.forEach((c,i)=>{d+=`<radialGradient id="o${i}" cx=".36" cy=".32" r=".78"><stop offset="0" stop-color="${mix(c,.65)}"/><stop offset=".35" stop-color="${mix(c,.15)}"/><stop offset=".72" stop-color="${mix(c,-.25)}"/><stop offset=".93" stop-color="${mix(c,-.6)}"/><stop offset="1" stop-color="${mix(c,-.2)}"/></radialGradient>`});
+  $('defs').innerHTML=d;
+
+  seed=11;let g='<rect width="1000" height="1180" fill="url(#sky)"/>';
+  /* туйлын туяа */
+  g+=`<g mask="url(#aum)" opacity=".9"><path class="au" d="M-200 230 C 50 120, 250 330, 500 200 S 900 90, 1200 220 L1200 330 C 900 210, 700 360, 500 300 S 100 260, -200 340 Z" fill="url(#au1)"/>
+      <path class="au au2" d="M-200 150 C 100 60, 300 230, 560 130 S 950 40, 1200 140 L1200 210 C 950 120, 700 260, 520 200 S 150 140, -200 230 Z" fill="url(#au2)"/></g>`;
+  /* одод */
+  for(let i=0;i<60;i++){const x=rnd()*1000,y=rnd()*560,s=rnd()*1.8+.5;
+    g+=i%6?`<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${s.toFixed(1)}" fill="#fff" opacity="${(rnd()*.6+.3).toFixed(2)}"/>`
+      :`<path class="tw" style="animation-delay:-${(rnd()*3).toFixed(1)}s" d="M${x.toFixed(0)} ${(y-9).toFixed(0)} L${(x+2).toFixed(0)} ${(y-2).toFixed(0)} L${(x+9).toFixed(0)} ${y.toFixed(0)} L${(x+2).toFixed(0)} ${(y+2).toFixed(0)} L${x.toFixed(0)} ${(y+9).toFixed(0)} L${(x-2).toFixed(0)} ${(y+2).toFixed(0)} L${(x-9).toFixed(0)} ${y.toFixed(0)} L${(x-2).toFixed(0)} ${(y-2).toFixed(0)}Z" fill="#fff"/>`}
+  g+='<circle cx="500" cy="600" r="560" fill="url(#halo)"/>';
+  /* Монголын уул, тал */
+  g+='<path d="M0 905 L70 850 L120 875 L200 800 L265 845 L330 815 L400 870 L470 830 L540 880 L620 810 L690 850 L760 790 L840 860 L900 825 L1000 880 V1060 H0Z" fill="#2a3a8c" opacity=".8"/>';
+  g+='<path d="M200 800 L222 815 L212 818 L200 810 L188 820 L180 814Z M760 790 L784 806 L772 809 L760 800 L748 811 L739 805Z M620 810 L640 823 L628 826 L620 819 L610 827 L602 822Z M330 815 L346 826 L336 828 L330 822 L322 829 L315 825Z" fill="#eef1ff"/>';
+  g+='<path d="M0 985 Q180 915 400 975 T800 955 T1000 960 V1060 H0Z" fill="#7d8de0" opacity=".55"/>';
+  /* цасан газар: ягаан-ягаан нил тусгалтай */
+  g+='<path d="M0 1060 Q250 1025 500 1055 T1000 1045 V1180 H0Z" fill="#c9c3f5"/><path d="M0 1092 Q300 1070 520 1097 T1000 1086 V1180 H0Z" fill="url(#snowg)"/>';
+  g+='<ellipse cx="500" cy="1090" rx="330" ry="26" fill="#ff7ab8" opacity=".18"/>';
+  const ger=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})">
+    <ellipse cx="0" cy="4" rx="78" ry="9" fill="#5a5fb0" opacity=".25"/>
+    <path d="M-62 0 V-40 Q0 -47 62 -40 V0 Q0 5 -62 0Z" fill="url(#felt)"/>
+    <path d="M-62 -36 Q0 -43 62 -36 V-28 Q0 -35 -62 -28Z" fill="#2f6fd6"/><path d="M-62 -36 Q0 -43 62 -36 V-28 Q0 -35 -62 -28Z" fill="url(#al1)" opacity=".9"/>
+    <circle cx="0" cy="-16" r="30" fill="url(#door)"/><rect x="-12" y="-30" width="24" height="30" rx="2" fill="#ff8a1f" stroke="#ffd23f" stroke-width="2.5"/><path d="M0 -30 V0 M-12 -15 H12" stroke="#c4410f" stroke-width="1.5"/>
+    <path d="M-68 -40 Q-30 -70 0 -76 Q30 -70 68 -40 Q0 -50 -68 -40Z" fill="#f6f3ff"/><path d="M-68 -40 Q0 -50 68 -40" fill="none" stroke="#c9c0e8" stroke-width="3"/>
+    <circle cx="0" cy="-75" r="7" fill="#c81d3a" stroke="#ffd23f" stroke-width="2"/>
+    <path d="M10 -78 c-8 -10 10 -16 2 -28 c-6 -9 8 -14 4 -24" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".35"/></g>`;
+  g+=ger(95,1068,1)+ger(905,1062,.85);
+  g+='<rect x="465" y="1000" width="70" height="80" rx="6" fill="url(#trk)"/>';
+  const T=6;
+  for(let t=T-1;t>=0;t--){
+    const ay=TOP-20+t*125,by=ay+230+t*8,hw=tw(by)*1.02,teeth=7+t*2;
+    const pts=[];
+    for(let k=0;k<=teeth*2;k++){const u=k/(teeth*2),x=500-hw+u*2*hw,c=1-Math.pow(2*u-1,2),y=by+c*22-(k%2?30:0)+(rnd()*8-4);pts.push([x,y,k%2])}
+    let p=`M500 ${ay} L${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)} `;
+    for(let k=1;k<pts.length;k++){const[x0,y0]=pts[k-1],[x,y]=pts[k];p+=`Q${((x0+x)/2).toFixed(1)} ${(Math.max(y0,y)+6).toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)} `}
+    p+='Z';
+    g+=`<path d="${p}" fill="#03201f" opacity=".55" transform="translate(0 16)"/><path d="${p}" fill="url(#nd)"/><path d="${p}" fill="url(#nd2)"/>`;
+    for(let k=0;k<30+t*16;k++){const yy=ay+40+rnd()*(by-ay-40),w=tw(yy+30)*.95,x=500+(rnd()*2-1)*w*((yy-ay)/(by-ay)),len=10+rnd()*16,ang=(x<500?-1:1)*(.5+rnd()*.5);
+      g+=`<path d="M${x.toFixed(0)} ${yy.toFixed(0)} l${(Math.sin(ang)*len).toFixed(1)} ${(Math.cos(ang)*len).toFixed(1)}" stroke="${rnd()<.5?'#4fe0a8':'#04352d'}" stroke-width="2.4" stroke-linecap="round" opacity=".65"/>`}
+    pts.forEach(([x,y,o])=>{if(!o&&rnd()<.7)g+=`<ellipse cx="${x.toFixed(0)}" cy="${(y-4).toFixed(0)}" rx="${(8+rnd()*9).toFixed(0)}" ry="${(3+rnd()*3).toFixed(0)}" fill="#f6f3ff" opacity=".95"/>`});
+  }
+  /* өнгөлөг туузууд: шүрэн-ягаан ба цэнхэр-ягаан нил ээлжилнэ */
+  [[300,380],[470,560],[640,730],[810,900]].forEach(([y0,y1],k)=>{
+    const w0=tw(y0)*.95,w1=tw(y1)*.95,x0=k%2?500+w0:500-w0,x1=k%2?500-w1:500+w1,cy=(y0+y1)/2+60;
+    const path=`M${x0.toFixed(0)} ${y0} Q500 ${cy} ${x1.toFixed(0)} ${y1}`;
+    g+=`<path d="${path}" fill="none" stroke="#08102a" stroke-width="26" opacity=".35" transform="translate(0 8)"/><path d="${path}" fill="none" stroke="url(#kh)" stroke-width="24" stroke-linecap="round"/><path d="${path}" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="3 9" opacity=".7"/><path d="${path}" fill="none" stroke="#fff" stroke-width="3" opacity=".5" transform="translate(0 -7)"/>`;
+    for(const[ex,ey]of[[x0,y0],[x1,y1]])for(let f=-10;f<=10;f+=4)g+=`<path d="M${(ex+f).toFixed(0)} ${ey+8} l${(f*.2).toFixed(1)} 16" stroke="#bfe6ff" stroke-width="2" stroke-linecap="round"/>`;
+  });
+  /* солонгон сувдан гирлянд */
+  [390,560,730,900].forEach(y=>{const w=tw(y)*.9;
+    g+=`<path d="M${500-w} ${y-30} Q500 ${y+60} ${500+w} ${y-10}" fill="none" stroke="url(#rbw)" stroke-width="8" stroke-linecap="round" stroke-dasharray=".1 14"/>`});
+  /* ягаан зангиа */
+  const bow=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 0 C-30 -30 -62 -18 -56 6 C-50 28 -20 18 0 0Z" fill="url(#vel)" stroke="#fff" stroke-opacity=".6" stroke-width="2"/><path d="M0 0 C30 -30 62 -18 56 6 C50 28 20 18 0 0Z" fill="url(#vel)" stroke="#fff" stroke-opacity=".6" stroke-width="2"/><path d="M-4 4 L-22 56 L-10 50 L-4 62Z M4 4 L22 56 L10 50 L4 62Z" fill="#d81f6f"/><circle r="10" fill="url(#gd)"/></g>`;
+  const med=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><circle r="21" fill="#7a0f22" opacity=".35" transform="translate(2 4)"/><circle r="20" fill="url(#gd)"/><circle r="15.5" fill="#c81d3a"/><use href="#m0" color="#ffd23f" stroke-width="1.7" transform="scale(1.15)"/><circle r="20" fill="url(#sh)" opacity=".7"/></g>`;
+  g+=med(300,420,.95)+med(700,590,.95)+med(250,770,1.05)+med(740,930,1.05)+med(500,236,.8);
+  /* хормогч: алхан хээтэй улаан эсгий */
+  g+='<path d="M230 1012 Q500 1062 770 1012 L800 1046 Q500 1104 200 1046Z" fill="#c81d3a"/><path d="M230 1012 Q500 1062 770 1012 L800 1046 Q500 1104 200 1046Z" fill="url(#al0)"/><path d="M230 1012 Q500 1062 770 1012 M200 1046 Q500 1104 800 1046" fill="none" stroke="#ffd23f" stroke-width="4"/>';
+  /* бэлэгнүүд: тод өнгө */
+  [[290,1035,120,85,'#c81d3a','#ffd23f'],[420,1068,82,62,'#2f6fd6','#ffffff'],[555,1045,125,80,'#1f9e7a','#ffd23f'],[690,1062,92,68,'#ffb627','#c81d3a'],[215,1085,70,50,'#7a6bff','#ffd23f'],[770,1090,64,46,'#ff4fa3','#ffffff']].forEach(([x,y,w,h,c,r])=>{
+    g+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="${c}"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="url(#nd2)" opacity=".6"/><rect x="${x-4}" y="${y-12}" width="${w+8}" height="18" rx="4" fill="${mix(c,.18)}"/>
+    <rect x="${x+w/2-7}" y="${y-12}" width="14" height="${h+12}" fill="${r}"/><rect x="${x-4}" y="${y+h*.45}" width="${w+8}" height="10" fill="${r}" opacity=".95"/>
+    <ellipse cx="${x+w/2-16}" cy="${y-19}" rx="17" ry="10" fill="none" stroke="${r}" stroke-width="6" transform="rotate(-22 ${x+w/2-16} ${y-19})"/><ellipse cx="${x+w/2+16}" cy="${y-19}" rx="17" ry="10" fill="none" stroke="${r}" stroke-width="6" transform="rotate(22 ${x+w/2+16} ${y-19})"/><circle cx="${x+w/2}" cy="${y-14}" r="7" fill="${mix(r,-.15)}"/><use href="#m0" color="${r}" stroke-width="1.6" opacity=".85" transform="translate(${x+w*.25} ${y+h*.25}) scale(${(h/80).toFixed(2)})"/>`});
+  $('bg').innerHTML=g;
+
+  /* олон өнгийн гэрлүүд */
+  let L='';seed=3;
+  for(let i=0;i<130;i++){const y=230+rnd()*760,w=tw(y)*.92,x=500+(rnd()*2-1)*w,r=(7+rnd()*8).toFixed(0);
+    L+=`<circle class="fy" cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${r}" fill="url(#L${i%LC.length})" style="animation-delay:-${(rnd()*3).toFixed(2)}s"/>`}
+  $('lights').innerHTML=L;
+
+  /* цасан ширхэг: 3 давхар гүн — алс жижиг цэг, дунд болор, ойрын том болор */
+  let S=`<defs><g id="flk" fill="none" stroke="#fff" stroke-linecap="round">${[0,60,120,180,240,300].map(a=>`<g transform="rotate(${a})"><path d="M0 0 V-10 M0 -4 l-3 -3 M0 -4 l3 -3 M0 -7 l-2.2 -2.2 M0 -7 l2.2 -2.2"/></g>`).join('')}<circle r="1.6" fill="#fff" stroke="none"/></g>
+  <g id="flk2" fill="none" stroke="#fff" stroke-linecap="round">${[0,60,120,180,240,300].map(a=>`<g transform="rotate(${a})"><path d="M0 0 V-10 M0 -5 l-4 -2.5 M0 -5 l4 -2.5 M-1.6 -9 h3.2"/></g>`).join('')}<path d="M0 -3 L2.6 -1.5 V1.5 L0 3 L-2.6 1.5 V-1.5Z" fill="#fff" stroke="none" opacity=".8"/></g></defs>`;seed=21;
+  const flake=(x,sz,dur,del,op,sway,id,spin)=>`<g class="fl${sz>2.2?' big':''}" style="animation-duration:${dur}s;animation-delay:-${del}s"><g class="sw" style="animation-duration:${sway}s;animation-delay:-${(del%sway).toFixed(1)}s"><g transform="translate(${x} -40) scale(${sz})"><g class="sp" style="animation-duration:${spin}s"><use href="#${id}" stroke-width="${(1.6/sz+.9).toFixed(2)}" opacity="${op}"/></g></g></g></g>`;
+  for(let i=0;i<150;i++){const r=(rnd()*1.8+.6).toFixed(1),dur=(14+rnd()*12).toFixed(1);
+    S+=`<g class="fl" style="animation-duration:${dur}s;animation-delay:-${(rnd()*dur).toFixed(1)}s"><circle cx="${(rnd()*1000).toFixed(0)}" cy="-20" r="${r}" fill="#fff" opacity="${(rnd()*.45+.3).toFixed(2)}"/></g>`}
+  for(let i=0;i<55;i++){const dur=9+rnd()*8;S+=flake((rnd()*1000).toFixed(0),(.9+rnd()*1.1).toFixed(2),dur.toFixed(1),(rnd()*dur).toFixed(1),(.75+rnd()*.25).toFixed(2),(3+rnd()*3).toFixed(1),i%2?'flk':'flk2',(6+rnd()*8).toFixed(1))}
+  for(let i=0;i<10;i++){const dur=6+rnd()*4;S+=flake((rnd()*1000).toFixed(0),(2.6+rnd()*1.8).toFixed(2),dur.toFixed(1),(rnd()*dur).toFixed(1),(.55+rnd()*.3).toFixed(2),(4+rnd()*3).toFixed(1),i%2?'flk2':'flk',(9+rnd()*8).toFixed(1))}
+  $('snow').innerHTML=S;
+}
+
+function drawTop(){
+  let g='<g class="rays">';
+  for(let i=0;i<16;i++){const a=i*Math.PI/8,L=i%2?110:160;g+=`<path d="M500 92 L${(500+Math.cos(a-.05)*L).toFixed(0)} ${(92+Math.sin(a-.05)*L).toFixed(0)} L${(500+Math.cos(a+.05)*L).toFixed(0)} ${(92+Math.sin(a+.05)*L).toFixed(0)}Z" fill="${i%2?'#ffb0e0':'#fff2a8'}" opacity="${i%2?.4:.6}"/>`}
+  g+='</g><circle cx="500" cy="92" r="100" fill="url(#og)" opacity=".7"/>';
+  if(logoOk()){
+    g+=`<circle cx="500" cy="92" r="74" fill="url(#gd)"/>`;
+    for(let i=0;i<24;i++){const a=i*Math.PI/12;g+=`<circle cx="${(500+Math.cos(a)*70).toFixed(1)}" cy="${(92+Math.sin(a)*70).toFixed(1)}" r="3.6" fill="#fff6d8"/>`}
+    g+=`<circle cx="500" cy="92" r="62" fill="#fffdf6"/><image href="${esc(logo)}" x="442" y="34" width="116" height="116" preserveAspectRatio="xMidYMid meet" clip-path="url(#logoClip)"/>`;
+  }else{
+    const P=(R,r,n,cy)=>{const p=[];for(let i=0;i<n*2;i++){const a=-Math.PI/2+i*Math.PI/n,rr=i%2?r:R;p.push((500+Math.cos(a)*rr).toFixed(1)+' '+(cy+Math.sin(a)*rr).toFixed(1))}return'M'+p.join(' L')+'Z'};
+    g+=`<path d="${P(72,30,8,96)}" fill="url(#gd)" stroke="#fff3c4" stroke-width="2"/><path d="${P(46,18,8,96)}" fill="#fff3c4" opacity=".55"/><circle cx="500" cy="96" r="12" fill="#fff"/>`;
+  }
+  $('top').innerHTML=g;
+}
+const initials=n=>{const p=(n||'?').trim().split(/\s+/);return((p[0]||'?')[0]+(p[1]?p[1][0]:'')).toUpperCase()};
+/* ---------- тансаг бөмбөлөг (SVG) ---------- */
+function orn(x,y,r,i,k,id){
+  const X=x.toFixed(1),Y=y.toFixed(1),R=r.toFixed(1),st=style(id||String(k),i),ac=st.ac;
+  let g=`<ellipse cx="${(x+r*.15).toFixed(1)}" cy="${(y+r*1.02).toFixed(1)}" rx="${(r*.75).toFixed(1)}" ry="${(r*.16).toFixed(1)}" fill="#000" opacity=".25"/>
+  <circle cx="${X}" cy="${Y}" r="${R}" fill="url(#o${i})"/>`;
+  if(st.glit)g+=`<circle cx="${X}" cy="${Y}" r="${R}" fill="url(#glit)" opacity=".35"/>`;
+  const h=r*.24,w=Math.sqrt(r*r-h*h);
+  if(st.band===1){g+=`<path d="M${(x-w).toFixed(1)} ${(y-h).toFixed(1)} H${(x+w).toFixed(1)} A${R} ${R} 0 0 1 ${(x+w).toFixed(1)} ${(y+h).toFixed(1)} H${(x-w).toFixed(1)} A${R} ${R} 0 0 1 ${(x-w).toFixed(1)} ${(y-h).toFixed(1)}Z" fill="url(#al${st.ai})"/>
+    <path d="M${(x-w).toFixed(1)} ${(y-h).toFixed(1)} H${(x+w).toFixed(1)} M${(x-w).toFixed(1)} ${(y+h).toFixed(1)} H${(x+w).toFixed(1)}" stroke="${ac}" stroke-width="${(r*.06).toFixed(2)}"/>`}
+  else{
+    if(st.band===2){const h2=r*.62,w2=Math.sqrt(r*r-h2*h2);g+=`<path d="M${(x-w2).toFixed(1)} ${(y-h2).toFixed(1)} H${(x+w2).toFixed(1)} M${(x-w2).toFixed(1)} ${(y+h2).toFixed(1)} H${(x+w2).toFixed(1)}" stroke="${ac}" stroke-width="${(r*.07).toFixed(2)}" opacity=".9"/>`}
+    else if(st.band===3)for(let d=0;d<12;d++){const a=d*Math.PI/6;g+=`<circle cx="${(x+Math.cos(a)*r*.82).toFixed(1)}" cy="${(y+Math.sin(a)*r*.82).toFixed(1)}" r="${(r*.06).toFixed(1)}" fill="${ac}"/>`}
+    g+=`<use href="#m${st.mot}" color="${ac}" stroke-width="1.5" opacity=".88" transform="translate(${X} ${Y}) rotate(${st.rot}) scale(${(r*.62/9).toFixed(3)})"/>`;
+  }
+  g+=`<circle cx="${X}" cy="${Y}" r="${R}" fill="url(#rim)"/><circle cx="${X}" cy="${Y}" r="${R}" fill="url(#sh)"/>
+  <rect x="${(x-r*.38).toFixed(1)}" y="${(y-r*.58).toFixed(1)}" width="${(r*.22).toFixed(1)}" height="${(r*.1).toFixed(1)}" rx="1" fill="#fff" opacity=".55" transform="rotate(-35 ${X} ${Y})"/>
+  <rect x="${(x-r*.26).toFixed(1)}" y="${(y-r-r*.2).toFixed(1)}" width="${(r*.52).toFixed(1)}" height="${(r*.28).toFixed(1)}" rx="2" fill="url(#gd)"/>
+  <circle cx="${X}" cy="${(y-r-r*.3).toFixed(1)}" r="${(r*.12).toFixed(1)}" fill="none" stroke="url(#gd)" stroke-width="2"/>`;
+  return g;
+}
+
+function drawOrns(){
+  const ids=order(),n=ids.length,mw=mine();
+  let rows=6;while(rows*(rows+1)/2<n)rows++;
+  const top=255,bot=985,rh=(bot-top)/rows,r=Math.min(30,rh*.36,380/rows);
+  let g='',k=0,myPos=null;seed=99;
+  for(let row=0;row<rows&&k<n;row++){
+    const cnt=row+1,y=top+rh*(row+.5),half=tw(y)*.7;
+    for(let c=0;c<cnt&&k<n;c++,k++){
+      const id=ids[k],i=ci(people[id].color),yy=y+(rnd()*2-1)*rh*.12;
+      const x=cnt===1?500:500-half+(2*half)*c/(cnt-1),rc=nc(id);
+      g+=`<g class="orn" data-id="${esc(id)}" tabindex="0" role="button" aria-label="${esc(nm(id))}" style="transform-origin:${x.toFixed(0)}px ${(yy-r).toFixed(0)}px">`;
+      g+=`<line x1="${x.toFixed(0)}" y1="${(yy-r-16).toFixed(0)}" x2="${x.toFixed(0)}" y2="${(yy-r-r*.4).toFixed(0)}" stroke="#d9b54a" stroke-width="1.2"/>`;
+      g+=`<circle class="oglow" cx="${x.toFixed(0)}" cy="${yy.toFixed(0)}" r="${(r*2).toFixed(0)}" fill="url(#og)"/>`;
+      if(rc)g+=`<circle cx="${x.toFixed(0)}" cy="${yy.toFixed(0)}" r="${(r*(1.3+Math.min(rc,8)*.06)).toFixed(0)}" fill="url(#og)" opacity="${(.15+Math.min(rc,8)*.05).toFixed(2)}"/>`;
+      g+=orn(x,yy,r,i,k,id);
+      if(id===me)myPos=[x,yy,r];
+      if(r>=16)g+=`<text x="${x.toFixed(0)}" y="${(yy+r*.22).toFixed(0)}" text-anchor="middle" style="font-size:${Math.round(r*.58)}px">${esc(initials(nm(id)))}</text>`;
+      if(mw[id])g+=`<circle cx="${(x+r*.74).toFixed(0)}" cy="${(yy-r*.7).toFixed(0)}" r="${Math.max(5,r*.24).toFixed(0)}" fill="url(#gd)" stroke="#fff8e1" stroke-width="1.5"/>`;
+      g+='</g>';
+    }
+  }
+  $('orns').innerHTML=g;
+  let M='';
+  if(myPos){const[x,y,r]=myPos,X=x.toFixed(0),Y=y.toFixed(0),ty=y-r-30;
+    M=`<circle class="pr" cx="${X}" cy="${Y}" r="${(r+4).toFixed(1)}" fill="none" stroke="#fff3a0" stroke-width="3"/>
+    <circle class="pr pr2" cx="${X}" cy="${Y}" r="${(r+4).toFixed(1)}" fill="none" stroke="#ff7ab8" stroke-width="3"/>
+    <circle cx="${X}" cy="${Y}" r="${(r+3).toFixed(1)}" fill="none" stroke="url(#gd)" stroke-width="3.5"/>
+    <g class="mtag" style="transform-origin:${X}px ${ty.toFixed(0)}px"><path d="M${x-26} ${ty-38} h52 a10 10 0 0 1 10 10 v14 a10 10 0 0 1 -10 10 h-18 l-8 9 l-8 -9 h-18 a10 10 0 0 1 -10 -10 v-14 a10 10 0 0 1 10 -10z" fill="url(#gd)" stroke="#fff6c8" stroke-width="1.5"/>
+    <text x="${X}" y="${(ty-14).toFixed(0)}" text-anchor="middle" style="font:800 20px Rubik,sans-serif;fill:#3a1d05">✦ БИ</text></g>`}
+  $('mine').innerHTML=M;
+  $('tb').classList.toggle('lit',lit);
+}
+
+function drawStats(){
+  const ids=Object.keys(people),tot=Object.values(counts).reduce((a,b)=>a+b,0);
+  const joined=ids.filter(i=>people[i].owner).length;
+  $('stats').innerHTML=`<span><b>${ids.length}</b> бөмбөлөг</span><span><b>${joined}</b> хүн нэгдсэн</span><span><b>${tot}</b> урамтай үг</span><span>${lit?'✦ Гацуур асчээ':'Гацуур асаагүй'}</span>`;
+}
+
+let joinQ='',pick=null;
+function drawMe(){
+  const P=$('mePanel');
+  if(!sb){P.innerHTML='<h2>Тохиргоо дутуу байна</h2><p class="mut">config.js файлд Supabase-ийн хаяг, түлхүүрээ оруулаад index.html-тэй нэг хавтсанд байршуулна уу.</p>';return}
+  if(!me){
+    if($('jq')&&document.activeElement===$('jq')){drawPick();return}
+    if(!Object.keys(people).length){P.innerHTML='<h2>Тавтай морил</h2><p class="mut">Зохион байгуулагч хамт олны нэрсийг оруулсны дараа энд өөрийн нэрээ сонгоно.</p>';return}
+    P.innerHTML=`<h2>Та хэн бэ?</h2><div class="join">
+    <input id="jq" class="search" placeholder="Нэрээ хайх…" autocomplete="off" value="${esc(joinQ)}">
+    <div class="abc" id="jAbc"></div><div class="pick" id="pickList"></div>
+    <div class="mut">Бөмбөлгийн өнгө</div>
+    <div class="sw" id="sw">${COLS.map((c,i)=>`<button style="background:radial-gradient(circle at 35% 30%,${mix(c,.6)},${c} 45%,${mix(c,-.6)})" data-c="${c}" aria-label="${CNAME[i]}" title="${CNAME[i]}" aria-pressed="${c===col}"></button>`).join('')}</div>
+    <button class="pri" id="joinBtn" ${pick?'':'disabled'}>${pick?esc(nm(pick))+' — энэ би':'Нэрээ сонгоно уу'}</button>
+    <p class="mut" id="joinErr" style="margin:0">Нэвтрэх шаардлагагүй. Энэ утас таныг санаж үлдэнэ. Нэр чинь жагсаалтад алга бол зохион байгуулагчид хандаарай.</p></div>`;
+    drawPick();return;
+  }
+  const mw=mine(),wrote=Object.keys(mw).length;
+  const others=Object.keys(people).filter(i=>i!==me),done=others.filter(i=>mw[i]).length;
+  const pct=others.length?Math.round(done/others.length*100):0;
+  const todo=others.filter(i=>!mw[i]).sort((a,b)=>nc(a)-nc(b)).slice(0,5);
+  const myI=ci(people[me].color);
+  P.innerHTML=`<h2>Сайн уу, ${esc(nm(me))}</h2>
+  <div class="myorn"><svg viewBox="-42 -54 84 96" width="64" height="74" aria-hidden="true">${orn(0,0,32,myI,0,me)}</svg>
+    <div><b>Энэ бол таны бөмбөлөг</b><div class="mut">Хээ, өнгө нь зөвхөн танд. Гацуур дээр «✦ БИ» тэмдэгтэй.</div><button class="link" id="findMe" style="padding:0;margin-top:4px">Гацуур дээрээс олох ↑</button></div></div>
+  <div class="mut">Чи ${done}/${others.length} хүнд бичжээ</div><div class="prog"><i style="width:${pct}%"></i></div>
+  ${todo.length?`<div class="mut">Мессеж хамгийн бага авсан, чиний бичээгүй хүмүүс:</div><div class="nudge">${todo.map(i=>`<button class="chip" data-id="${esc(i)}">${esc(nm(i))}</button>`).join('')}</div>`:others.length?'<p>Бүгдэд нь бичсэн байна. Гайхалтай! ✦</p>':''}
+  <div class="own"><button class="${lit?'gold':'sec'}" data-id="${esc(me)}">${lit?'✦ Миний story нээх':'Миний бөмбөлөг'} · ${nc(me)}</button>${wrote?`<button class="sec" id="myNotes">Миний бичсэн (${wrote})</button>`:''}</div>
+  <div style="margin-top:10px"><button class="link" id="leave">Энэ би биш — нэрээсээ гарах</button></div>`;
+}
+function drawPick(){
+  const L=$('pickList');if(!L)return;
+  const q=joinQ.trim().toLowerCase();
+  const J=$('jAbc');if(J)J.innerHTML=abcBar(order().filter(i=>!people[i].owner).map(nm),jLet,'j');
+  const okL=i=>!jLet||letterOf(nm(i))===jLet;
+  const free=orderAZ().filter(i=>!people[i].owner&&match(nm(i),q)&&okL(i));
+  const taken=orderAZ().filter(i=>people[i].owner&&match(nm(i),q)&&okL(i));
+  let h=free.slice(0,40).map(i=>`<button class="chip${i===pick?' on':''}" data-pick="${esc(i)}">${esc(nm(i))}</button>`).join('')+
+    (free.length>40?`<span class="mut">…өөр ${free.length-40} нэр. Хайлтаар нарийсгана уу.</span>`:'');
+  if(!free.length){
+    h+=taken.length&&(q||jLet)?`<p class="mut" style="margin:4px 0">Энэ нэрийг өөр утаснаас аль хэдийн сонгосон байна: <b>${taken.slice(0,5).map(i=>esc(nm(i))).join(', ')}</b>. Хэрэв энэ таны нэр бол зохион байгуулагчаас «Салгах»-ыг хүсээрэй.</p>`
+      :`<p class="mut" style="margin:4px 0">Ийм нэр олдсонгүй. Нэрийнхээ эхний 2–3 үсгийг бичээд үзээрэй, эсвэл зохион байгуулагчаас нэрээ нэмүүлээрэй.</p>`;
+    if(q||jLet)h+=`<button class="chip" data-clear="1">Шүүлтүүр арилгах</button>`;
+  }
+  L.innerHTML=h;
+}
+
+let adminMode=false;try{adminMode=localStorage.getItem('gatsuur_admin_mode')==='1'}catch(e){}
+function setAdminMode(v){adminMode=v;try{localStorage.setItem('gatsuur_admin_mode',v?'1':'0')}catch(e){}render();if(v)$('ownPanel').scrollIntoView({behavior:'smooth',block:'center'})}
+function drawOwn(){
+  const on=isAdmin&&adminMode;
+  $('ownPanel').hidden=!on;$('adminSec').hidden=!on;
+  $('adminLink').textContent=!isAdmin?'Зохион байгуулагч уу? Энд дарна уу':on?'Админ горимоос гарах (оролцогчийн харагдац)':'Админ горим руу орох';
+  if(!on)return;
+  $('ownTxt').textContent=lit?'Гацуур асаалттай байна. Хүн бүр мессежээ story болгон нээж чадна.':'Үдэшлэгийн үеэр дарахад бүх бөмбөлөг гэрэлтэж, мессежүүд нээгдэнэ.';
+  $('litBtn').textContent=lit?'Гацуурыг унтраах':'Гацуур асаах';
+  $('logoDel').hidden=!logo;
+  const L=$('aList');if(!L.querySelector('[data-a=save]:not([hidden])')&&!L.contains(document.activeElement)&&!L.querySelector('.confirm'))drawAdmin();
+}
+
+function drawGrid(){
+  const q=$('q').value.trim().toLowerCase(),mw=mine();
+  $('gAbc').innerHTML=abcBar(Object.keys(people).map(nm),gLet,'g');
+  const ids=orderAZ().filter(i=>match(nm(i),q)&&(!gLet||letterOf(nm(i))===gLet));
+  if(!Object.keys(people).length){$('grid').innerHTML='<div class="empty">Нэрсийн жагсаалт хоосон байна. Зохион байгуулагч админ хэсгээс нэрсээ оруулна.</div>';return}
+  if(!ids.length){$('grid').innerHTML='<div class="empty">Ийм нэртэй хүн олдсонгүй.</div>';return}
+  $('grid').innerHTML=ids.map(i=>{const w=mw[i],c=COLS[ci(people[i].color)];
+    return `<button class="pc${w?' done':''}" data-id="${esc(i)}"><span class="dot" style="background:radial-gradient(circle at 35% 30%,${mix(c,.6)},${c} 45%,${mix(c,-.6)})">${esc(initials(nm(i)))}</span><span>${esc(nm(i))}${i===me?' (би)':''}<small>${i===me?nc(i)+' мессеж ирсэн':w?'✓ Бичсэн':people[i].owner?'Бичих':'Бичих · нэгдээгүй байна'}</small></span></button>`}).join('');
+}
+
+/* ---------- АДМИН ---------- */
+function drawAdmin(){
+  const tot=prog.length,joined=prog.filter(p=>p.claimed).length,zero=prog.filter(p=>!Number(p.received)).length,silent=prog.filter(p=>p.claimed&&!Number(p.written)).length;
+  $('aStats').innerHTML=`<span><b>${tot}</b> нэр</span><span><b>${joined}</b> нэгдсэн</span><span><b>${tot-joined}</b> нэгдээгүй</span><span><b>${zero}</b> мессеж аваагүй</span><span><b>${silent}</b> нэгдсэн ч бичээгүй</span>`;
+  const q=$('aq').value.trim().toLowerCase();
+  $('aAbc').innerHTML=abcBar(prog.map(p=>p.name),aLet,'a');
+  const rows=prog.slice().sort((x,y)=>azCmp(x.name,y.name)).filter(p=>match(p.name,q)&&(!aLet||letterOf(p.name)===aLet)&&(aFilter==='all'||aFilter==='nojoin'&&!p.claimed||aFilter==='zero'&&!Number(p.received)||aFilter==='silent'&&p.claimed&&!Number(p.written)));
+  document.querySelectorAll('#aFilt button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===aFilter));
+  $('aList').innerHTML=rows.map(p=>`<div class="arow" data-row="${esc(p.id)}">
+    <span class="dot" style="background:radial-gradient(circle at 35% 30%,${mix(COLS[ci(p.color)],.6)},${COLS[ci(p.color)]} 45%,${mix(COLS[ci(p.color)],-.6)})">${esc(initials(p.name))}</span>
+    <input class="aname" value="${esc(p.name)}" maxlength="60" aria-label="Нэр">
+    <span class="tag ${p.claimed?'ok':''}">${p.claimed?'Нэгдсэн':'Хүлээгдэж буй'}</span>
+    <span class="num" title="Ирсэн">↓ ${Number(p.received)}</span><span class="num" title="Бичсэн">↑ ${Number(p.written)}</span>
+    <span class="aact"><button class="sec" data-a="save" hidden>Хадгалах</button>${p.claimed?'<button class="sec" data-a="rel">Салгах</button>':''}<button class="sec" data-a="askdel">Устгах</button></span>
+    <div class="acf"></div></div>`).join('')||'<div class="empty">Энд харуулах нэр алга.</div>';
+}
+async function loadProg(){if(!isAdmin){prog=[];return}const{data}=await sb.rpc('admin_progress');prog=data||[]}
+
+async function addNames(){
+  const M=$('aMsg'),raw=$('aNames').value.split(/\r?\n/).map(s=>{s=s.trim().replace(/\s+/g,' ');return /[А-Яа-яӨөҮүЁё]/.test(s)?cyr(s):s}).filter(Boolean);
+  if(!raw.length){M.textContent='Нэг мөрөнд нэг нэр бичнэ үү.';return}
+  const have=new Set(Object.values(people).map(p=>norm(p.name))),seen=new Set(),add=[];let dup=0,long=0;
+  for(const n of raw){const k=norm(n);if(n.length>60){long++;continue}if(have.has(k)||seen.has(k)){dup++;continue}seen.add(k);add.push(n)}
+  if(!add.length){M.textContent=`Шинэ нэр алга. ${dup} давхардсан нэрийг алгаслаа.`;return}
+  $('aAdd').disabled=true;M.textContent='Нэмж байна…';
+  const base=Date.now();
+  const{error}=await sb.from('people').insert(add.map((name,i)=>({name,color:COLS[i%COLS.length],created_at:new Date(base+i).toISOString()})));
+  $('aAdd').disabled=false;
+  if(error){M.textContent=errMsg(error);return}
+  $('aNames').value='';M.textContent=`${add.length} нэр нэмлээ.`+(dup?` ${dup} давхардсаныг алгаслаа.`:'')+(long?` ${long} хэт урт нэрийг алгаслаа.`:'');
+  await refreshAdmin();
+}
+async function refreshAdmin(){await Promise.all([loadPeople(),loadProg(),loadCounts()]);render();drawAdmin()}
+
+$('adminSec').addEventListener('input',e=>{
+  if(e.target.id==='aq'){drawAdmin();return}
+  if(e.target.classList.contains('aname')){const r=e.target.closest('.arow');r.querySelector('[data-a=save]').hidden=false}
+});
+$('adminSec').addEventListener('click',async e=>{
+  if(e.target.id==='aAdd'){addNames();return}
+  const f=e.target.closest('#aFilt button');if(f){aFilter=f.dataset.f;drawAdmin();return}
+  const b=e.target.closest('[data-a]');if(!b)return;
+  const r=b.closest('.arow'),id=r.dataset.row,a=b.dataset.a,cf=r.querySelector('.acf');
+  if(a==='save'){const v=r.querySelector('.aname').value.trim().replace(/\s+/g,' ');if(!v)return;b.disabled=true;
+    const{error}=await sb.from('people').update({name:v}).eq('id',id);b.disabled=false;if(error){cf.textContent=errMsg(error);return}await refreshAdmin()}
+  else if(a==='rel'){b.disabled=true;const{error}=await sb.rpc('admin_release',{pid:id});if(error){cf.textContent=errMsg(error);b.disabled=false;return}await refreshAdmin()}
+  else if(a==='askdel'){cf.innerHTML=`<div class="confirm"><b>${esc(nm(id))}</b>-г жагсаалтаас устгах уу? Түүнд ирсэн бүх мессеж хамт устна.<div class="acts"><button class="pri" data-a="del">Тийм, устгах</button><button class="sec" data-a="nodel">Болих</button></div></div>`}
+  else if(a==='nodel')cf.innerHTML='';
+  else if(a==='del'){b.disabled=true;const{error}=await sb.from('people').delete().eq('id',id);if(error){cf.textContent=errMsg(error);b.disabled=false;return}await refreshAdmin()}
+});
+
+let tops=null;
+async function loadTops(){try{const{data,error}=await sb.rpc('top_writers');tops=error?null:(data||[])}catch(e){tops=null}}
+function drawTop10(){
+  const medal=k=>['🥇','🥈','🥉'][k]||String(k+1);
+  const row=(id,n,k)=>{const c=COLS[ci(people[id]&&people[id].color)];return`<li class="${id===me?'me':''}"><span class="rk">${medal(k)}</span><span class="dot" style="width:30px;height:30px;font-size:12px;background:radial-gradient(circle at 35% 30%,${mix(c,.6)},${c} 45%,${mix(c,-.6)})">${esc(initials(nm(id)))}</span><span class="nm">${esc(nm(id))}${id===me?' (би)':''}</span><span class="ct">${n}</span></li>`};
+  const R=Object.keys(counts).filter(i=>people[i]&&counts[i]>0).sort((a,b)=>counts[b]-counts[a]||azCmp(nm(a),nm(b))).slice(0,10);
+  $('topR').innerHTML=R.map((i,k)=>row(i,counts[i],k)).join('')||'<li><span></span><span></span><span class="mut">Одоогоор хоосон</span><span></span></li>';
+  const W=(tops||[]).filter(r=>people[r.id]).slice(0,10);
+  $('topW').innerHTML=tops===null?'<li><span></span><span></span><span class="mut">Шинэчлэлт хийгдээгүй (supabase-update-4.sql)</span><span></span></li>'
+    :W.map((r,k)=>row(r.id,Number(r.n),k)).join('')||'<li><span></span><span></span><span class="mut">Одоогоор хоосон</span><span></span></li>';
+}
+function render(){drawOrns();drawStats();drawMe();drawOwn();drawGrid();drawTop10()}
+
+/* ---------- цонхнууд ---------- */
+function close(){$('modal').classList.remove('on')}
+function show(html){$('box').innerHTML=html;$('modal').classList.add('on')}
+function needJoin(){show(`<h3>Эхлээд нэрээ сонгоорой</h3><p>Мессеж бичихийн тулд «Та хэн бэ?» хэсгээс өөрийн нэрийг сонгоно уу.</p><div class="acts"><button class="pri" data-x="close">Ойлголоо</button></div>`);setTimeout(()=>{const n=$('jq');if(n){n.scrollIntoView({block:'center'});n.focus()}},50)}
+function open(id){
+  if(!people[id])return;
+  if(!me){needJoin();return}
+  if(id===me){
+    if(lit){openStory();return}
+    show(`<h3>Миний бөмбөлөг</h3><p>Танд <b>${nc(me)}</b> урамтай мессеж ирсэн байна.</p><p class="mut">Гацуур асахад бүх мессеж Facebook story-д тохирох зураг болж нээгдэнэ ✦</p><div class="acts"><button class="sec" data-x="close">Хаах</button></div>`);
+    return;
+  }
+  const cur=mine()[id]||{};
+  show(`<h3>${esc(nm(id))}</h3><p class="mut">${nc(id)} хүн урам хайрласан${people[id].owner?'':' · одоогоор нэгдээгүй ч мессеж чинь хүлээж байх болно'}${lit?'':' · гацуур асахаас өмнө хэн ч уншихгүй'}</p>
+  <label for="t">Чамайг бодохоор хамгийн түрүүнд…</label>
+  <div class="nudge" style="margin-bottom:8px">${PROMPTS.map((p,i)=>`<button class="chip" data-p="${i}">${esc(p)}</button>`).join('')}</div>
+  <textarea id="t" maxlength="400">${esc(cur.t||'')}</textarea>
+  <label for="w">Нэг үгээр</label><input type="text" id="w" maxlength="24" value="${esc(cur.w||'')}" placeholder="жишээ нь: найдвартай">
+  <label class="chk"><input type="checkbox" id="a" ${cur.a?'checked':''}> Нэрээ нуух</label>
+  <p class="mut" style="margin:6px 0 0">Нэрээ нуувал хүлээн авагчид нэр чинь харагдахгүй. Supabase-ийн самбарт нэвтэрсэн хүн техникийн хувьд мэдэх боломжтойг анхаарна уу.</p>
+  <div class="acts"><button class="pri" data-x="save" data-t="${esc(id)}">Хадгалах</button>${cur.t?`<button class="sec" data-x="askdel" data-t="${esc(id)}">Мессежээ устгах</button>`:''}<button class="sec" data-x="close">Хаах</button></div>
+  <div id="cf"></div><p class="mut" id="err"></p>`);
+}
+function askDel(id,back){
+  $('cf').innerHTML=`<div class="confirm"><b>${esc(nm(id))}</b>-д бичсэн мессежээ устгах уу? Буцаах боломжгүй.<div class="acts"><button class="pri" data-x="del" data-t="${esc(id)}" data-back="${back?1:''}">Тийм, устгах</button><button class="sec" data-x="nodel">Болих</button></div></div>`;
+}
+function myNotes(){
+  const mw=mine(),ids=Object.keys(mw).sort((a,b)=>String(mw[b].at).localeCompare(String(mw[a].at)));
+  show(`<h3>Миний бичсэн</h3><p class="mut">${ids.length} хүнд урам хайрласан байна</p>
+  ${ids.map(i=>`<div class="row"><p><b>${esc(nm(i))}</b>${esc(mw[i].t)}</p><button class="sec" data-x="edit" data-t="${esc(i)}">Засах</button><button class="sec" data-x="askdel" data-t="${esc(i)}" data-back="1">Устгах</button></div>`).join('')||'<p class="mut">Одоогоор бичээгүй байна.</p>'}
+  <div id="cf"></div><p class="mut" id="err"></p><div class="acts"><button class="sec" data-x="close">Хаах</button></div>`);
+}
+function adminClaim(){
+  show(`<h3>Зохион байгуулагч</h3><p class="mut">Supabase тохируулахдаа бичсэн нууц кодоо оруулна уу.</p><input type="text" id="code" autocomplete="off"><div class="acts"><button class="pri" data-x="claim">Нэвтрэх</button><button class="sec" data-x="close">Болих</button></div><p class="mut" id="err"></p>`);
+}
+
+/* ---------- өгөгдөл ---------- */
+const errMsg=e=>{const m=(e&&e.message)||'';
+  if(/rate limit|too many/i.test(m))return 'Олон хүн нэг сүлжээнээс зэрэг нэвтэрч байна. 1–2 минутын дараа дахин оролдоно уу.';
+  if(/anonymous sign-ins are disabled/i.test(m))return 'Нэвтрэх тохиргоо хаалттай байна. Зохион байгуулагчид хэлнэ үү.';
+  if(/fetch|network|failed to/i.test(m))return 'Интернэт холболтоо шалгаад дахин оролдоно уу.';
+  return m||'Алдаа гарлаа, дахин оролдоно уу.'};
+async function ensureAuth(fresh){
+  if(uid&&!fresh)return uid;
+  if(fresh){try{await sb.auth.signOut()}catch(e){}uid=null}
+  const{data,error}=await sb.auth.signInAnonymously();if(error)throw error;uid=data.user.id;return uid}
+async function loadPeople(){const{data,error}=await sb.from('people').select('*');if(error)throw error;people={};me=null;(data||[]).forEach(p=>{people[p.id]=p;if(uid&&p.owner===uid)me=p.id});if(pick&&(!people[pick]||people[pick].owner))pick=null}
+async function loadCounts(){const{data}=await sb.rpc('note_counts');counts={};(data||[]).forEach(r=>counts[r.recipient]=Number(r.n))}
+async function loadMine(){myMap={};if(!uid||!me)return;const{data}=await sb.from('notes').select('recipient,body,word,anon,updated_at').eq('author_person',me);(data||[]).forEach(r=>myMap[r.recipient]={t:r.body,w:r.word||'',a:r.anon,at:r.updated_at})}
+async function loadCfg(){inboxMap=null;const{data}=await sb.from('config').select('lit,logo_url').eq('id',1).maybeSingle();const nl=(data&&data.logo_url)||'';lit=!!(data&&data.lit);if(nl!==logo){logo=nl;drawTop()}}
+async function loadAdmin(){isAdmin=false;if(!uid)return;const{data}=await sb.rpc('is_admin');isAdmin=!!data;await loadProg()}
+
+let busy=false;
+async function save(id,v,back){
+  if(busy)return;
+  if(v&&!v.t){$('err').textContent='Мессежээ бичнэ үү.';return}
+  busy=true;
+  const r=v?await sb.from('notes').upsert({author:uid,author_person:me,recipient:id,body:v.t,word:v.w||null,anon:v.a,updated_at:new Date().toISOString()},{onConflict:'author_person,recipient'})
+           :await sb.from('notes').delete().eq('author_person',me).eq('recipient',id);
+  busy=false;
+  if(r.error){const E=$('err');if(E)E.textContent=errMsg(r.error);return}
+  await Promise.all([loadMine(),loadCounts(),loadProg(),loadTops()]);render();
+  if(back)myNotes();else close();
+  if(ptPid===id)openTree(id);
+}
+
+$('box').addEventListener('click',async e=>{
+  const p=e.target.closest('[data-p]');if(p){const t=$('t');t.value=PROMPTS[+p.dataset.p]+' ';t.focus();return}
+  const b=e.target.closest('[data-x]');if(!b)return;const x=b.dataset.x,id=b.dataset.t;
+  if(x==='close')close();
+  else if(x==='save')save(id,{t:$('t').value.trim(),w:$('w').value.trim(),a:$('a').checked});
+  else if(x==='askdel')askDel(id,!!b.dataset.back);
+  else if(x==='nodel')$('cf').innerHTML='';
+  else if(x==='del')save(id,null,!!b.dataset.back);
+  else if(x==='edit')open(id);
+  else if(x==='leave'){b.disabled=true;const{error}=await sb.rpc('release_person');if(error){$('err').textContent=errMsg(error);b.disabled=false;return}await loadPeople();await loadMine();close();render()}
+  else if(x==='claim'){b.disabled=true;
+    try{await ensureAuth();const{data,error}=await sb.rpc('claim_admin',{code:$('code').value.trim()});b.disabled=false;
+      if(error||!data){$('err').textContent='Код буруу байна.';return}isAdmin=true;adminMode=true;try{localStorage.setItem('gatsuur_admin_mode','1')}catch(e){}await refreshAdmin();close();$('adminSec').scrollIntoView({behavior:'smooth'})}
+    catch(er){b.disabled=false;$('err').textContent=errMsg(er)}}
+});
+
+async function setCfg(c){const{error}=await sb.from('config').update(c).eq('id',1);if(error){$('logoMsg').textContent=errMsg(error);return false}await loadCfg();render();return true}
+
+document.addEventListener('input',e=>{if(e.target.id==='jq'){joinQ=e.target.value;drawPick()}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-abc]');if(!b)return;e.stopPropagation();
+  const v=b.dataset.abc,sc=b.dataset.sc;if(sc==='g'){gLet=v;drawGrid()}else if(sc==='j'){jLet=v;drawPick()}else{aLet=v;drawAdmin()}},true);
+document.addEventListener('click',async e=>{
+  if(e.target.closest('#box')||e.target.closest('#story')||e.target.closest('#adminSec'))return;
+  const sw=e.target.closest('#sw button');if(sw){col=sw.dataset.c;$('sw').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.c===col));return}
+  if(e.target.closest('[data-clear]')){joinQ='';jLet='';const j=$('jq');if(j)j.value='';drawPick();return}
+  const pk=e.target.closest('[data-pick]');if(pk){pick=pk.dataset.pick;drawPick();const jb=$('joinBtn');jb.disabled=false;jb.textContent=nm(pick)+' — энэ би';return}
+  const t=e.target.closest('button')||e.target;
+  if(t.id==='joinBtn'){
+    if(!pick)return;const E=$('joinErr');t.disabled=true;E.textContent='Түр хүлээнэ үү…';
+    try{
+      await ensureAuth();
+      let{data,error}=await sb.rpc('claim_person',{pid:pick,c:col});
+      /* хуучирсан нэвтрэлт: шинээр нэвтрээд нэг удаа дахин оролдоно */
+      if(data==='auth'||(error&&/jwt|token|auth/i.test(error.message||''))){await ensureAuth(true);({data,error}=await sb.rpc('claim_person',{pid:pick,c:col}))}
+      if(error)throw error;
+      if(data==='taken'){E.textContent='Энэ нэрийг өөр хүн аль хэдийн сонгосон байна. Буруу бол зохион байгуулагчид хандаарай.';await loadPeople();drawPick();t.disabled=false;return}
+      if(data==='already'){E.textContent='Та өөр нэр сонгосон байна.'}
+      const chosen=pick;await loadPeople();
+      if(!me){await new Promise(r=>setTimeout(r,900));await loadPeople()}
+      if(!me){t.disabled=false;E.textContent='Нэр хадгалагдсангүй ('+(data||'?')+'). Хуудсаа шинэчлээд (F5) дахин сонгоно уу. Давтагдвал зохион байгуулагчид хэлээрэй.';return}
+      pick=null;await Promise.all([loadMine(),loadAdmin(),loadCounts(),loadTops()]);render();
+      if(!people[me].tree_style)setTimeout(()=>openTree(me),300);
+      $('mePanel').scrollIntoView({behavior:'smooth',block:'start'});
+    }catch(er){t.disabled=false;E.textContent=errMsg(er)}
+    return}
+  if(t.id==='litBtn'){await setCfg({lit:!lit});return}
+  if(t.id==='logoDel'){await setCfg({logo_url:null});return}
+  if(t.id==='myNotes'){myNotes();return}
+  if(t.id==='findMe'){$('tb').scrollIntoView({behavior:'smooth',block:'center'});const tb=$('tb');tb.classList.remove('flash');void tb.offsetWidth;tb.classList.add('flash');return}
+  if(t.id==='adminLink'){if(isAdmin)setAdminMode(!adminMode);else adminClaim();return}
+  if(t.id==='toAdmin'){$('adminSec').scrollIntoView({behavior:'smooth'});return}
+  if(t.id==='leave'){show(`<h3>Нэрээсээ гарах уу?</h3><p>Буруу нэр сонгосон бол ашиглана. Нэр жагсаалтад үлдэж, өөр хүн сонгох боломжтой болно. Таны бичсэн мессежүүд хэвээр үлдэнэ.</p><div class="acts"><button class="pri" data-x="leave">Тийм, гарах</button><button class="sec" data-x="close">Болих</button></div><p class="mut" id="err"></p>`);return}
+  if(e.target.id==='modal'){close();return}
+  const o=e.target.closest('[data-id]');if(!o)return;const pid=o.dataset.id;
+  if(o.closest('.orn')||o.classList.contains('pc')||pid===me)openTree(pid);else open(pid);
+});
+$('logoIn').addEventListener('change',async e=>{
+  const f=e.target.files&&e.target.files[0];if(!f)return;
+  const M=$('logoMsg');
+  if(f.size>5*1024*1024){M.textContent='Зураг 5 MB-аас бага байх ёстой.';return}
+  M.textContent='Лого хуулж байна…';
+  const ext=(f.name.split('.').pop()||'png').toLowerCase().replace(/[^a-z0-9]/g,'')||'png';
+  const path=`logo-${Date.now()}.${ext}`;
+  const{error}=await sb.storage.from('logos').upload(path,f,{upsert:true,contentType:f.type});
+  if(error){M.textContent=errMsg(error);e.target.value='';return}
+  const url=sb.storage.from('logos').getPublicUrl(path).data.publicUrl;
+  if(await setCfg({logo_url:url}))M.textContent='Лого гацуурын оройд байрлалаа ✦';
+  e.target.value='';
+});
+
+/* ---------- STORY ---------- */
+let slides=[],si=0,logoImg=null,logoFor='';
+const cv=$('cv'),cx=cv.getContext('2d');
+async function getLogo(){
+  if(!logoOk()){logoImg=null;return}
+  if(logoFor===logo&&logoImg)return;
+  try{const im=new Image();im.crossOrigin='anonymous';im.src=logo;await im.decode();logoImg=im;logoFor=logo}catch(e){logoImg=null}
+}
+
+function wrap(t,maxW){
+  const out=[];for(const para of String(t).split(/\n+/)){let line='';
+    for(const w of para.split(/\s+/)){const tr=line?line+' '+w:w;
+      if(cx.measureText(tr).width<=maxW)line=tr;else{if(line)out.push(line);line=w;
+        while(cx.measureText(line).width>maxW){let k=line.length;while(k>1&&cx.measureText(line.slice(0,k)).width>maxW)k--;out.push(line.slice(0,k));line=line.slice(k)}}}
+    if(line)out.push(line)}
+  return out;
+}
+function ornC(x,y,r,i,id,top=430){
+  const c=COLS[i],st=style(id||'x',i),ac=st.ac;
+  cx.strokeStyle='#d9b54a';cx.lineWidth=3;cx.beginPath();cx.moveTo(x,top);cx.lineTo(x,y-r-r*.4);cx.stroke();
+  let g=cx.createRadialGradient(x,y,r*.2,x,y,r*2.2);g.addColorStop(0,'rgba(255,220,150,.45)');g.addColorStop(1,'rgba(255,220,150,0)');cx.fillStyle=g;cx.beginPath();cx.arc(x,y,r*2.2,0,7);cx.fill();
+  g=cx.createRadialGradient(x-r*.3,y-r*.35,r*.05,x,y,r);g.addColorStop(0,mix(c,.65));g.addColorStop(.35,mix(c,.1));g.addColorStop(.75,mix(c,-.4));g.addColorStop(.95,mix(c,-.72));g.addColorStop(1,mix(c,-.3));
+  cx.fillStyle=g;cx.beginPath();cx.arc(x,y,r,0,7);cx.fill();
+  const gg=cx.createLinearGradient(x-r,y-r,x+r,y+r);gg.addColorStop(0,'#fff0b8');gg.addColorStop(.4,'#c9973a');gg.addColorStop(.7,'#f3d58a');gg.addColorStop(1,'#8a5f17');
+  cx.save();cx.beginPath();cx.arc(x,y,r,0,7);cx.clip();
+  cx.strokeStyle=ac;cx.fillStyle=ac;cx.lineCap='round';cx.lineJoin='round';
+  if(st.band===1){const h=r*.24;cx.lineWidth=r*.035;cx.beginPath();cx.moveTo(x-r,y-h);cx.lineTo(x+r,y-h);cx.moveTo(x-r,y+h);cx.lineTo(x+r,y+h);cx.stroke();
+    const u=r*.1;cx.lineWidth=r*.022;cx.beginPath();for(let px=x-r;px<x+r;px+=u*1.6){cx.moveTo(px,y+u*.6);cx.lineTo(px+u*.4,y+u*.6);cx.lineTo(px+u*.4,y-u*.6);cx.lineTo(px+u*1.2,y-u*.6);cx.lineTo(px+u*1.2,y);cx.lineTo(px+u*.8,y)}cx.stroke()}
+  else{
+    if(st.band===2){cx.lineWidth=r*.05;cx.beginPath();cx.moveTo(x-r,y-r*.62);cx.lineTo(x+r,y-r*.62);cx.moveTo(x-r,y+r*.62);cx.lineTo(x+r,y+r*.62);cx.stroke()}
+    else if(st.band===3)for(let d=0;d<12;d++){const a=d*Math.PI/6;cx.beginPath();cx.arc(x+Math.cos(a)*r*.82,y+Math.sin(a)*r*.82,r*.045,0,7);cx.fill()}
+    cx.save();cx.translate(x,y);cx.rotate(st.rot*Math.PI/180);const sc=r*.62/9;cx.scale(sc,sc);cx.lineWidth=1.05;cx.globalAlpha=.92;cx.stroke(new Path2D(MOT[st.mot]));cx.restore();
+  }
+  g=cx.createRadialGradient(x-r*.38,y-r*.42,0,x-r*.38,y-r*.42,r*.6);g.addColorStop(0,'rgba(255,255,255,.95)');g.addColorStop(.25,'rgba(255,255,255,.35)');g.addColorStop(1,'rgba(255,255,255,0)');cx.fillStyle=g;cx.fillRect(x-r,y-r,2*r,2*r);
+  cx.restore();
+  cx.fillStyle=gg;cx.beginPath();cx.roundRect(x-r*.26,y-r-r*.2,r*.52,r*.26,6);cx.fill();
+  cx.strokeStyle=gg;cx.lineWidth=5;cx.beginPath();cx.arc(x,y-r-r*.3,r*.1,0,7);cx.stroke();
+}
+/* ---------- ХУВИЙН ГАЦУУР: урмын үг бүр = нэг чимэглэл ---------- */
+let ptPid=null,ptList=[],inboxMap=null;
+const ncol=id=>hsh('n'+id)%COLS.length;
+const ptw=y=>Math.max(0,(y-70)/(640-70)*250);
+/* ягаан, сагсгар шилмүүстэй хувийн гацуур + үлгэрийн орчин */
+/* бодит гацуур: давхар давхар «өд» мөчир (голдоо иштэй, хоёр талдаа нягт шилмүүстэй),
+   үзүүр нь шинэ ургалт шиг цайвар. Давхрага бүрийг дээрээс доош дарааллаар зурна. */
+/* ---------- 6 төрлийн бодит, сагсгар гацуур: хөтөч дээр нэг удаа зурж санах ойд хадгална ---------- */
+const TSTYLES=[
+  {k:'green', n:'Сонгодог ногоон', h:.32, s:[.78,.42], v:[.22,.86]},
+  {k:'pink',  n:'Ягаан мөрөөдөл',  h:.925,s:[.72,.26], v:[.40,1]},
+  {k:'snow',  n:'Цасан цагаан',    h:.38, s:[.45,.04], v:[.3,1], frost:.78},
+  {k:'silver',n:'Мөнгөлөг хөх',    h:.56, s:[.38,.1],  v:[.32,.96]},
+  {k:'gold',  n:'Алтан гэрэл',     h:.115,s:[.82,.3],  v:[.36,1]},
+  {k:'violet',n:'Нил ягаан шид',   h:.77, s:[.62,.22], v:[.34,1]}];
+const tStyle=k=>TSTYLES.find(t=>t.k===k)||TSTYLES[0];
+function hsv(h,s,v){const i=Math.floor(h*6),f=h*6-i,p=v*(1-s),q=v*(1-f*s),t=v*(1-(1-f)*s);const[r,g,b]=[[v,t,p],[q,v,p],[p,v,t],[p,q,v],[t,p,v],[v,p,q]][((i%6)+6)%6];return`rgb(${Math.round(r*255)},${Math.round(g*255)},${Math.round(b*255)})`}
+function tcol(S,L,sh){let s=S.s[0]+(S.s[1]-S.s[0])*L,v=(S.v[0]+(S.v[1]-S.v[0])*L)*(1-.22*sh);
+  if(S.frost&&L>1-S.frost){const t=(L-(1-S.frost))/S.frost;s*=1-t*.9;v=v+(1-v)*t*.9}return hsv(S.h,Math.max(0,Math.min(1,s)),Math.max(0,Math.min(1,v)))}
+const treeCache={};
+/* шаталсан мөчиртэй, гүн сүүдэртэй гацуур: мөчир бүрийг их биеэс тойруулан гаргаж, арын мөчрийг бараан, урдыхыг гэгээтэй зурна */
+function genTree(k){
+  if(treeCache[k])return treeCache[k];
+  const S=tStyle(k),W=600,H=800,AX=300,AY=20,BY=760,HW=280;
+  const cv2=document.createElement('canvas');cv2.width=W;cv2.height=H;const c=cv2.getContext('2d');c.lineCap='round';
+  let sd=91;const rr=()=>{sd=(sd*16807)%2147483647;return(sd-1)/2147483646},U=(a,b)=>a+(b-a)*rr();
+  const hw=y=>Math.max(3,Math.pow((y-AY)/(BY-AY),.95)*HW);
+  /* их бие */
+  const tg=c.createLinearGradient(AX-24,0,AX+24,0);tg.addColorStop(0,'#7a4e30');tg.addColorStop(.45,'#5c3a24');tg.addColorStop(1,'#3a2416');
+  c.fillStyle=tg;c.beginPath();c.moveTo(AX-12,AY+60);c.lineTo(AX+12,AY+60);c.lineTo(AX+24,BY+34);c.quadraticCurveTo(AX,BY+40,AX-24,BY+34);c.closePath();c.fill();
+  /* гүний бараан цөм: шаталсан дүрс */
+  const NT=12,ty=[];for(let t=0;t<NT;t++){const f=t/(NT-1);ty.push(AY+30+(BY-AY-120)*Math.pow(f,1.08))}
+  c.beginPath();c.moveTo(AX,AY+10);
+  for(let t=0;t<NT;t++){const y=ty[t],w=hw(y+30)*.86;c.lineTo(AX+w*.55,y+8);c.lineTo(AX+w,y+34)}for(let t=NT-1;t>=0;t--){const y=ty[t],w=hw(y+30)*.86;c.lineTo(AX-w,y+34);c.lineTo(AX-w*.55,y+8)}c.closePath();
+  {const cg=c.createLinearGradient(AX-260,0,AX+260,0);cg.addColorStop(0,tcol(S,.08,.5));cg.addColorStop(.45,tcol(S,.05,.7));cg.addColorStop(1,tcol(S,0,1));c.fillStyle=cg;c.fill()}
+  const NL=12,NS=4,pal=[];for(let i=0;i<NL;i++)for(let j=0;j<NS;j++)pal.push(tcol(S,i/(NL-1),j/(NS-1)));
+  /* мөчрүүдийг цуглуулж, гүнээр нь эрэмбэлнэ */
+  const br=[];
+  for(let t=0;t<NT;t++){const y0=ty[t],L0=Math.min(282,hw(y0+60)*1.0),n=Math.round(12+t*2);
+    for(let i=0;i<n;i++){const th=(i+U(-.35,.35))/n*Math.PI*2+t*.7,z=Math.sin(th),dx=Math.cos(th);
+      br.push({t,y0:y0+U(-6,6),th,z,dx,L:L0*U(.82,1.04)*(t===0?.7:1)})}}
+  br.sort((a,b)=>(a.z+a.t*.04)-(b.z+b.t*.04));
+  const B=Array.from({length:NL*NS},()=>[]),Wd=Array(NL*NS).fill(1.4);
+  const add=(x,y,a,l,L,sh,wd)=>{const li=Math.max(0,Math.min(NL-1,Math.round(L*(NL-1)))),si=Math.max(0,Math.min(NS-1,Math.round(sh*(NS-1)))),i=li*NS+si;B[i].push(x,y,x+Math.cos(a)*l,y+Math.sin(a)*l);Wd[i]=wd};
+  const flush=()=>{for(let i=0;i<B.length;i++){const a=B[i];if(!a.length)continue;c.strokeStyle=pal[i];c.lineWidth=Wd[i];c.beginPath();for(let j=0;j<a.length;j+=4){c.moveTo(a[j],a[j+1]);c.lineTo(a[j+2],a[j+3])}c.stroke();a.length=0}};
+  const tufts=[];let lastZ=-2;
+  for(const b of br){
+    if(b.z-lastZ>.25){flush();lastZ=b.z}
+    const front=(b.z+1)/2,proj=Math.abs(b.dx)*.9+.1,len=b.L*proj,sideL=b.dx<0?1:0;
+    /* гэрэл зүүн дээрээс: зүүн тал, урд тал гэгээтэй */
+    const shade=Math.max(0,Math.min(1,.6-.55*front+(b.dx>0?.3:-.12)*Math.abs(b.dx)));
+    const droop=.22+.18*front,steps=10,sc=.75+.5*(b.t/(NT-1));
+    let px=AX+b.dx*6,py=b.y0;
+    const nd=(x,y,da,q,lift,sh,sz)=>{const nl=(7+(1-q)*9)*sz;for(const side of[-1,1])for(let m=0;m<2;m++){const na=da+side*U(.7,1.15)+.25;add(x+U(-1.5,1.5),y+U(-1,1),na,nl*U(.7,1.2),Math.min(1,lift+U(-.12,.12)),Math.min(1,sh+(side>0?.1:0)),U(1.4,2.1)*sc)}};
+    for(let s=1;s<=steps;s++){const q=s/steps,x=AX+b.dx*len*q,y=b.y0-len*.06*q+len*droop*q*q,da=Math.atan2(y-py,x-px);
+      const lift=(.06+.86*Math.pow(q,1.5))*(.42+.58*front);
+      add(px,py,da,Math.hypot(x-px,y-py),lift*.7,shade,2.6*sc);
+      nd(x,y,da,q,lift,shade,sc*(.85+.35*front));
+      if(s%2===0&&q<.92)for(const side of[-1,1]){const ta=da+side*U(.5,.9),tl=b.L*.26*(1-q*.55)*(.5+.5*proj);let tx=x,ty2=y;
+        for(let u=1;u<=3;u++){const nx=x+Math.cos(ta)*tl*u/3,ny=y+Math.sin(ta)*tl*u/3+tl*.1*u*u/9;add(tx,ty2,ta,Math.hypot(nx-tx,ny-ty2),lift*.8,shade,1.6*sc);nd(nx,ny,ta,Math.min(1,q+.2*u/3),Math.min(1,lift+.1*u/3),Math.min(1,shade+(side>0?.08:0)),sc*.9);tx=nx;ty2=ny}}
+      px=x;py=y}
+    for(let m=0;m<6;m++)add(px,py,Math.atan2(len*droop*.6,b.dx*len)+U(-.7,.7),U(6,11)*sc,Math.min(1,.92*(.6+.4*front)+.08),shade*.6,1.5);
+    if(S.frost&&front>.35)for(let m=0;m<3;m++){const q=U(.25,.95),x=AX+b.dx*len*q,y=b.y0-len*.06*q+len*droop*q*q-4*sc;tufts.push([x,y,U(6,12)*sc*(.6+.5*front)*(.5+.5*Math.abs(b.dx)),b.z])}
+  }
+  flush();
+  for(const[x,y,r]of tufts){c.fillStyle='rgba(205,220,240,.9)';c.beginPath();c.ellipse(x+1,y+2,r,r*.42,0,0,7);c.fill();c.fillStyle='rgba(255,255,255,.96)';c.beginPath();c.ellipse(x,y,r,r*.4,0,0,7);c.fill()}
+  /* оройн үзүүр */
+  for(let s=0;s<6;s++){const y=AY+4+s*9;for(const side of[-1,1]){c.strokeStyle=tcol(S,.6-s*.04,side>0?.7:.15);c.lineWidth=2.4;c.beginPath();c.moveTo(AX,y);c.quadraticCurveTo(AX+side*(4+s*2),y+4,AX+side*(7+s*3.2),y+10+s);c.stroke()}}
+  c.strokeStyle=tcol(S,.55,.4);c.lineWidth=3;c.beginPath();c.moveTo(AX,AY+60);c.lineTo(AX,AY);c.stroke();
+  const url=cv2.toDataURL('image/png');
+  treeCache[k]={cv:cv2,url};return treeCache[k];
+}
+
+/* ---------- бүтэн дэлгэцийн өвлийн шөнийн тосгон (1600×900): гэр, модон байшин, гэрэлт хашаа ---------- */
+/* ---------- бүтэн дэлгэцийн өвлийн шөнийн тосгон (1600×900): гэр, модон байшин, гэрэлт хашаа ---------- */
+function wideBG(){
+  let sd=11;const R=()=>{sd=(sd*16807)%2147483647;return(sd-1)/2147483646};
+  let g=`<defs>
+  <linearGradient id="wsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#061433"/><stop offset=".45" stop-color="#123563"/><stop offset=".75" stop-color="#3a6596"/><stop offset="1" stop-color="#a9b9dc"/></linearGradient>
+  <linearGradient id="wau" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3effa8" stop-opacity="0"/><stop offset=".3" stop-color="#3effa8" stop-opacity=".34"/><stop offset=".65" stop-color="#3ee6ff" stop-opacity=".24"/><stop offset="1" stop-color="#3ee6ff" stop-opacity="0"/></linearGradient>
+  <linearGradient id="wsn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dfe6f6"/><stop offset=".5" stop-color="#f4f2fc"/><stop offset="1" stop-color="#d8cfe8"/></linearGradient>
+  <radialGradient id="wgl"><stop offset="0" stop-color="#ffd890" stop-opacity=".95"/><stop offset=".35" stop-color="#ffb04a" stop-opacity=".42"/><stop offset="1" stop-color="#ffb04a" stop-opacity="0"/></radialGradient>
+  <radialGradient id="wpad"><stop offset="0" stop-color="#ffffff" stop-opacity=".95"/><stop offset=".55" stop-color="#f4efff" stop-opacity=".6"/><stop offset="1" stop-color="#f4efff" stop-opacity="0"/></radialGradient>
+  <radialGradient id="wmoon"><stop offset="0" stop-color="#fffbe9" stop-opacity=".55"/><stop offset="1" stop-color="#fffbe9" stop-opacity="0"/></radialGradient>
+  <linearGradient id="wlog" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#94562c"/><stop offset="1" stop-color="#5a2f18"/></linearGradient>
+  <g id="wger"><ellipse cx="0" cy="6" rx="92" ry="12" fill="#7d7aa8" opacity=".35"/>
+    <path d="M-66 0 V-44 Q0 -51 66 -44 V0 Q0 6 -66 0Z" fill="#f3efe6"/><path d="M0 -50 Q40 -49 66 -44 V0 Q40 4 0 5Z" fill="#d9d6e6"/>
+    <path d="M-66 -37 Q0 -44 66 -37 V-29 Q0 -36 -66 -29Z" fill="#b8323f"/>
+    ${[...Array(11)].map((_,i)=>`<path d="M${-60+i*12} -33 l3 -3 l3 3 l-3 3Z" fill="#f6d27a"/>`).join('')}
+    <circle cx="0" cy="-18" r="46" fill="url(#wgl)"/><rect x="-14" y="-32" width="28" height="32" rx="2" fill="#ffb347" stroke="#b8323f" stroke-width="3.5"/><path d="M0 -32 V0 M-14 -16 H14" stroke="#c4410f" stroke-width="1.6"/>
+    <path d="M-73 -43 Q-34 -78 0 -84 Q34 -78 73 -43 Q0 -54 -73 -43Z" fill="#fbfaff"/><path d="M0 -84 Q34 -78 73 -43 Q40 -50 0 -52Z" fill="#dcdff0"/>
+    <path d="M-73 -43 Q0 -54 73 -43" fill="none" stroke="#b8323f" stroke-width="3.5"/><path d="M-50 -60 Q0 -70 50 -60" fill="none" stroke="#b8323f" stroke-width="2.5" opacity=".7"/>
+    <circle cx="0" cy="-83" r="8" fill="#b8323f"/><rect x="24" y="-96" width="7" height="22" fill="#4a4a55"/></g>
+  <g id="wpine"><path d="M0 -100 L28 -55 L14 -58 L40 -18 L22 -20 L50 18 L-50 18 L-22 -20 L-40 -18 L-14 -58 L-28 -55Z" fill="#183a5c"/>
+    <path d="M0 -100 L12 -78 Q0 -72 -12 -78Z M-28 -55 Q0 -46 28 -55 L20 -50 Q0 -44 -20 -50Z M-40 -18 Q0 -8 40 -18 L30 -12 Q0 -4 -30 -12Z M-50 18 Q0 28 50 18 L40 24 Q0 32 -40 24Z" fill="#eef2ff"/>
+    <path d="M0 -100 L28 -55 L14 -58 L40 -18 L22 -20 L50 18 L0 18Z" fill="#0f2b47" opacity=".55"/><rect x="-5" y="18" width="10" height="12" fill="#3b2a22"/></g>
+  </defs><rect width="1600" height="900" fill="url(#wsky)"/>`;
+  g+='<path class="au" d="M-200 150 C 100 40, 420 230, 760 120 S 1300 40, 1800 160 L1800 250 C 1400 160, 1100 300, 800 230 S 200 170, -200 280Z" fill="url(#wau)"/>';
+  g+='<path class="au au2" d="M-200 260 C 200 170, 560 320, 900 240 S 1500 190, 1800 260 L1800 310 C 1500 260, 1100 350, 800 300 S 200 240, -200 330Z" fill="url(#wau)" opacity=".6"/>';
+  for(let k=0;k<170;k++)g+=`<circle cx="${(R()*1600).toFixed(0)}" cy="${(R()*420).toFixed(0)}" r="${(R()*1.5+.4).toFixed(1)}" fill="#fff" opacity="${(R()*.6+.3).toFixed(2)}"${k%9?'':' class="tw"'}/>`;
+  g+='<circle cx="1230" cy="120" r="120" fill="url(#wmoon)"/><circle cx="1230" cy="120" r="38" fill="#fdf7e2"/><circle cx="1218" cy="110" r="7" fill="#efe6c8"/><circle cx="1244" cy="132" r="5" fill="#efe6c8"/><circle cx="1240" cy="104" r="3.5" fill="#efe6c8"/>';
+  /* холын уулс */
+  g+='<path d="M0 520 L120 430 L210 470 L360 360 L470 440 L600 390 L720 450 L860 370 L990 430 L1110 350 L1250 440 L1380 390 L1500 430 L1600 400 V640 H0Z" fill="#2c4a80"/>';
+  g+='<path d="M360 360 L392 386 L376 388 L360 376 L346 390 L330 385Z M860 370 L886 392 L872 394 L860 384 L848 396 L834 391Z M1110 350 L1140 374 L1124 376 L1110 366 L1096 378 L1082 372Z M600 390 L622 408 L610 409 L600 402 L590 410 L580 406Z" fill="#e9eeff"/>';
+  g+='<path d="M0 560 Q300 500 620 540 T1200 520 T1600 530 V700 H0Z" fill="#4a6aa0" opacity=".7"/>';
+  /* ой: гурван эгнээ */
+  for(const[row,y0,s0,op]of[[0,560,.42,.55],[1,600,.62,.8],[2,640,.85,1]])for(let x=-30;x<1640;x+=(26+R()*26)*s0*1.6){const s=s0*(.75+R()*.5);g+=`<use href="#wpine" transform="translate(${x.toFixed(0)} ${(y0+R()*14).toFixed(0)}) scale(${s.toFixed(2)})" opacity="${op}"/>`}
+  /* газар */
+  g+='<path d="M0 670 Q260 640 560 662 T1100 650 T1600 655 V900 H0Z" fill="url(#wsn)"/>';
+  g+='<path d="M0 760 Q400 720 800 742 T1600 735" fill="none" stroke="#fff" stroke-width="3" opacity=".5"/>';
+  /* гэрүүд (зүүн) */
+  g+='<use href="#wger" transform="translate(300 742) scale(1.55)"/><use href="#wger" transform="translate(560 690) scale(.85)"/><use href="#wger" transform="translate(150 690) scale(.7)"/>';
+  /* утаа */
+  g+='<path d="M342 590 c-12 -16 14 -26 2 -44 c-9 -14 12 -22 6 -38" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".22"/>';
+  /* хашаа ба гэрлэн гирлянд */
+  let fx='';for(let x=40;x<720;x+=56)fx+=`<rect x="${x}" y="738" width="9" height="56" rx="2" fill="#6b3d22"/><rect x="${x-2}" y="732" width="13" height="8" rx="4" fill="#fff"/>`;
+  g+=fx+'<path d="M40 752 H720 M40 774 H720" stroke="#7a4a2a" stroke-width="6"/>';
+  const bulbs=['#ffd27a','#ff6b6b','#7ee0ff','#a6ff8a','#ffd27a'];
+  for(let i=0;i<12;i++){const x0=44+i*56;g+=`<path d="M${x0} 742 Q${x0+28} 760 ${x0+56} 742" fill="none" stroke="#2b2b33" stroke-width="1.4"/>`;
+    for(let j=1;j<4;j++){const t=j/4,x=x0+56*t,y=742+18*4*t*(1-t)*.5*2;g+=`<circle cx="${x.toFixed(0)}" cy="${(y+3).toFixed(0)}" r="14" fill="url(#wgl)" class="fy" style="animation-delay:-${(R()*3).toFixed(1)}s"/><circle cx="${x.toFixed(0)}" cy="${(y+3).toFixed(0)}" r="3.2" fill="${bulbs[(i+j)%5]}"/>`}}
+  /* дэнлүү багана */
+  for(const x of[24,612])g+=`<rect x="${x}" y="610" width="7" height="190" fill="#2b2b33"/><path d="M${x-9} 612 h25 l-4 -26 h-17Z" fill="#2b2b33"/><rect x="${x-5}" y="590" width="17" height="20" rx="2" fill="#ffd27a"/><circle cx="${x+3}" cy="600" r="48" fill="url(#wgl)"/><path d="M${x-12} 586 h31 l-6 -8 h-19Z" fill="#fbfaff"/>`;
+  /* модон байшин (баруун) */
+  const cab=`<ellipse cx="80" cy="10" rx="320" ry="26" fill="#8f8ab8" opacity=".35"/>
+    <rect x="-120" y="-250" width="400" height="250" fill="url(#wlog)"/>${[...Array(16)].map((_,i)=>`<path d="M-120 ${-250+i*16} H280" stroke="#3e2010" stroke-width="2" opacity=".45"/>`).join('')}
+    ${[...Array(16)].map((_,i)=>`<circle cx="-118" cy="${-242+i*16}" r="7" fill="#a8693b" stroke="#5e3418" stroke-width="1.5"/><circle cx="278" cy="${-242+i*16}" r="7" fill="#a8693b" stroke="#5e3418" stroke-width="1.5"/>`).join('')}
+    <circle cx="-20" cy="-140" r="95" fill="url(#wgl)"/><rect x="-68" y="-186" width="96" height="86" rx="4" fill="#ffcf73" stroke="#6a3416" stroke-width="9"/><path d="M-20 -186 V-100 M-68 -143 H28" stroke="#6a3416" stroke-width="5"/>
+    <path d="M-76 -100 h112 v12 h-112Z" fill="#fbfaff"/>
+    <rect x="96" y="-170" width="88" height="170" rx="4" fill="#a8282f" stroke="#5e2a12" stroke-width="8"/><path d="M104 -150 h72 M104 -100 h72 M104 -50 h72" stroke="#7d1b22" stroke-width="3"/><circle cx="166" cy="-86" r="6" fill="#ffd27a"/>
+    <circle cx="140" cy="-130" r="22" fill="none" stroke="#2f7a3a" stroke-width="10"/><path d="M130 -110 l10 -8 l10 8 l-4 14 l-6 -8 l-6 8Z" fill="#d62f3a"/>
+    <circle cx="200" cy="-200" r="22" fill="url(#wgl)"/><rect x="192" y="-214" width="16" height="22" rx="3" fill="#ffd27a" stroke="#3a2416" stroke-width="2"/>
+    <path d="M-170 -240 L80 -420 L330 -240Z" fill="#6a3416"/><path d="M-185 -232 L80 -432 L345 -232 L318 -226 L80 -398 L-158 -226Z" fill="#fbfaff"/><path d="M80 -432 L345 -232 L318 -226 L80 -398Z" fill="#d7dcef"/>
+    ${[...Array(14)].map((_,i)=>`<path d="M${-150+i*36} -224 v${10+(i%3)*8}" stroke="#e8f4ff" stroke-width="4" stroke-linecap="round"/>`).join('')}
+    <path d="M-150 -228 ${[...Array(13)].map((_,i)=>`Q${-132+i*36} -210 ${-114+i*36} -228`).join(' ')}" fill="none" stroke="#2f7a3a" stroke-width="7"/>
+    ${[...Array(13)].map((_,i)=>`<circle cx="${-132+i*36}" cy="-218" r="4" fill="${bulbs[i%5]}"/>`).join('')}
+    <path d="M60 0 h160 v14 h-170Z M70 14 h150 v14 h-160Z" fill="#7a4a2a"/><path d="M60 0 h160 v6 h-160Z" fill="#fbfaff"/>
+    <rect x="-140" y="-6" width="440" height="18" rx="6" fill="#fbfaff"/>`;
+  g+=`<g transform="translate(1290 790)">${cab}</g>`;
+  /* утсан дээр (босоо дэлгэц) харагдах ойрын гэр ба байшин */
+  g+=`<g class="pnar"><use href="#wger" transform="translate(640 752) scale(1.05)"/><g transform="translate(975 786) scale(.38)">${cab}</g></g>`;
+  /* урд талын цастай гацуурууд */
+  g+='<use href="#wpine" transform="translate(1560 820) scale(2.2)"/><use href="#wpine" transform="translate(1040 760) scale(1)"/><use href="#wpine" transform="translate(30 860) scale(1.9)"/>';
+  /* цасан овоолго ба гялтгар */
+  g+='<ellipse cx="1480" cy="900" rx="260" ry="60" fill="#fbfaff"/><ellipse cx="90" cy="905" rx="240" ry="56" fill="#fbfaff"/>';
+  for(let k=0;k<70;k++)g+=`<circle cx="${(R()*1600).toFixed(0)}" cy="${(680+R()*220).toFixed(0)}" r="${(R()*1.4+.4).toFixed(1)}" fill="#fff"/>`;
+  return g;
+}
+/* ---------- цастай тосгоны үлгэрийн орчин (600×700) ---------- */
+function villageBG(){
+  seed=41;let g=`<defs>
+  <linearGradient id="vsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#07142e"/><stop offset=".4" stop-color="#132f57"/><stop offset=".68" stop-color="#3d5c8f"/><stop offset="1" stop-color="#b9b3d8"/></linearGradient>
+  <linearGradient id="vau" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3effa8" stop-opacity="0"/><stop offset=".35" stop-color="#3effa8" stop-opacity=".38"/><stop offset=".7" stop-color="#3ee6ff" stop-opacity=".28"/><stop offset="1" stop-color="#3ee6ff" stop-opacity="0"/></linearGradient>
+  <linearGradient id="vsn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9e6f7"/><stop offset=".6" stop-color="#f7f3ff"/><stop offset="1" stop-color="#d9d0ee"/></linearGradient>
+  <radialGradient id="vglow"><stop offset="0" stop-color="#ffd890" stop-opacity=".95"/><stop offset=".35" stop-color="#ffb04a" stop-opacity=".45"/><stop offset="1" stop-color="#ffb04a" stop-opacity="0"/></radialGradient>
+  <radialGradient id="vpad"><stop offset="0" stop-color="#ffffff" stop-opacity=".95"/><stop offset=".6" stop-color="#f3eefe" stop-opacity=".7"/><stop offset="1" stop-color="#f3eefe" stop-opacity="0"/></radialGradient>
+  <linearGradient id="vlog" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a4f2a"/><stop offset="1" stop-color="#5a301a"/></linearGradient>
+  </defs><rect width="600" height="700" fill="url(#vsky)"/>`;
+  g+='<path class="au" d="M-120 90 C 60 20, 220 170, 380 80 S 620 30, 720 110 L720 170 C 600 110, 420 220, 300 160 S 40 120, -120 190Z" fill="url(#vau)"/>';
+  for(let k=0;k<80;k++)g+=`<circle cx="${(rnd()*600).toFixed(0)}" cy="${(rnd()*300).toFixed(0)}" r="${(rnd()*1.4+.4).toFixed(1)}" fill="#fff" opacity="${(rnd()*.6+.3).toFixed(2)}"/>`;
+  /* холын уул */
+  g+='<path d="M0 330 L60 270 L120 300 L200 230 L270 285 L340 250 L420 300 L500 240 L600 290 V420 H0Z" fill="#30497e"/>';
+  g+='<path d="M200 230 L222 247 L210 250 L200 242 L188 252 L180 246Z M500 240 L520 255 L509 258 L500 250 L490 259 L482 254Z M340 250 L356 262 L346 264 L340 258 L332 265 L325 261Z" fill="#e9eeff"/>';
+  /* ойн хоёр эгнээ: цастай гацуурын дүрс */
+  const pineS=(x,b,h,c1,sn)=>{let p='';for(let t=0;t<4;t++){const top=b-h+t*h*.22,bot=top+h*.34,w=h*(.12+t*.06);p+=`<path d="M${x} ${top.toFixed(0)} L${(x+w).toFixed(0)} ${bot.toFixed(0)} Q${x} ${(bot-4).toFixed(0)} ${(x-w).toFixed(0)} ${bot.toFixed(0)}Z" fill="${c1}"/><path d="M${x} ${top.toFixed(0)} L${(x+w*.55).toFixed(0)} ${(top+h*.16).toFixed(0)} Q${x} ${(top+h*.12).toFixed(0)} ${(x-w*.55).toFixed(0)} ${(top+h*.16).toFixed(0)}Z" fill="${sn}"/>`}return p};
+  for(let x=-10;x<620;x+=22+rnd()*14)g+=pineS(x,360+rnd()*20,60+rnd()*40,'#1c3358','#c9d3f0');
+  for(let x=-20;x<620;x+=34+rnd()*20)g+=pineS(x,420+rnd()*16,90+rnd()*50,'#132a45','#e6ebff');
+  /* газар */
+  g+='<path d="M0 440 Q160 420 300 445 T600 430 V700 H0Z" fill="url(#vsn)"/>';
+  /* гэрүүд */
+  const ger=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="4" rx="80" ry="10" fill="#8f8ab8" opacity=".35"/>
+    <path d="M-62 0 V-40 Q0 -47 62 -40 V0 Q0 5 -62 0Z" fill="#f3efe6"/><path d="M-62 -34 Q0 -41 62 -34 V-27 Q0 -34 -62 -27Z" fill="#b8323f"/><path d="M-62 -34 Q0 -41 62 -34 V-27 Q0 -34 -62 -27Z" fill="url(#al1)" opacity=".85"/>
+    <circle cx="0" cy="-18" r="40" fill="url(#vglow)"/><rect x="-13" y="-30" width="26" height="30" rx="2" fill="#ffb347" stroke="#b8323f" stroke-width="3"/><path d="M0 -30 V0 M-13 -15 H13" stroke="#c4410f" stroke-width="1.5"/>
+    <path d="M-68 -40 Q-30 -72 0 -78 Q30 -72 68 -40 Q0 -50 -68 -40Z" fill="#fbfaff"/><path d="M-68 -40 Q0 -50 68 -40" fill="none" stroke="#b8323f" stroke-width="3"/>
+    <circle cx="0" cy="-77" r="7" fill="#b8323f"/><path d="M8 -80 c-8 -10 10 -16 2 -28 c-6 -9 8 -14 4 -24" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".3"/></g>`;
+  g+=ger(78,500,.95)+ger(190,470,.6);
+  /* модон байшин (баруун) */
+  g+=`<g transform="translate(470 520)"><rect x="-10" y="-120" width="160" height="120" fill="url(#vlog)"/>${[...Array(10)].map((_,i)=>`<path d="M-10 ${-120+i*12} H150" stroke="#3e2010" stroke-width="1.5" opacity=".5"/>`).join('')}
+    <circle cx="40" cy="-70" r="46" fill="url(#vglow)"/><rect x="14" y="-92" width="52" height="40" rx="3" fill="#ffcf73" stroke="#7a3d1c" stroke-width="5"/><path d="M40 -92 V-52 M14 -72 H66" stroke="#7a3d1c" stroke-width="3"/>
+    <path d="M-30 -118 L70 -190 L170 -118 Z" fill="#7a3d1c"/><path d="M-36 -114 L70 -196 L176 -114 L160 -112 L70 -176 L-20 -112Z" fill="#fbfaff"/>
+    ${[...Array(7)].map((_,i)=>`<path d="M${-28+i*18} -112 v${8+(i%3)*5}" stroke="#e8f4ff" stroke-width="3" stroke-linecap="round"/>`).join('')}
+    <rect x="-24" y="-4" width="190" height="14" rx="4" fill="#fbfaff"/></g>`;
+  /* хашаа ба гэрлэн гирлянд */
+  let fx='';for(let x=10;x<250;x+=40)fx+=`<rect x="${x}" y="508" width="7" height="40" rx="2" fill="#6b3d22"/><rect x="${x-1}" y="504" width="9" height="6" rx="3" fill="#fff"/>`;
+  g+=fx+'<path d="M10 518 H250 M10 534 H250" stroke="#7a4a2a" stroke-width="5"/>';
+  let lt='';for(let i=0;i<6;i++){const x0=10+i*40,x1=x0+40;lt+=`<path d="M${x0+3} 512 Q${x0+23} 524 ${x1+3} 512" fill="none" stroke="#333" stroke-width="1"/>`;for(let j=1;j<4;j++){const t=j/4,x=x0+3+40*t,y=512+12*4*t*(1-t);lt+=`<circle class="fy" cx="${x.toFixed(0)}" cy="${(y+2).toFixed(0)}" r="5" fill="url(#vglow)" style="animation-delay:-${(rnd()*3).toFixed(1)}s"/>`}}
+  g+=lt;
+  /* гэрэлт багана */
+  g+='<rect x="28" y="420" width="5" height="96" fill="#2b2b33"/><rect x="21" y="410" width="19" height="16" rx="3" fill="#ffd27a"/><circle cx="30" cy="418" r="34" fill="url(#vglow)"/>';
+  /* цасан овоолго, гялтгар */
+  g+='<ellipse cx="560" cy="640" rx="120" ry="40" fill="#fbfaff"/><ellipse cx="40" cy="660" rx="110" ry="34" fill="#fbfaff"/>';
+  for(let k=0;k<40;k++)g+=`<circle cx="${(rnd()*600).toFixed(0)}" cy="${(450+rnd()*240).toFixed(0)}" r="${(rnd()*1.3+.4).toFixed(1)}" fill="#fff"/>`;
+  /* гацуурын тавцан (цагаан гэрэлт тойрог) */
+  g+='<ellipse cx="300" cy="652" rx="190" ry="26" fill="url(#vpad)"/>';
+  return g;
+}
+
+/* ---------- «өвлийн үзэгдэлтэй» шилэн бөмбөлөг: гүн өнгө + цагаан ой, буга + мөнгөн малгай ---------- */
+const WB=['#1d4fa0','#0f6f86','#6b2a8c','#a81e43','#146f55','#2b3c9a','#b04a7a','#33507a'];
+const DEER='M20 50 C20 41 35 38 55 40 C64 41 69 44 71 49 L70 57 L67 57 L67 76 L63 76 L62 59 L36 59 L34 76 L30 76 L29 59 C23 58 20 55 20 50 Z M65 45 L73 25 L80 22 L88 25 L86 29 L79 30 L75 47 Z';
+const ANTL='M76 23 L72 10 M73 16 L67 12 M79 22 L84 9 M82 15 L88 11';
+function tp(d,sx,sy,ox,oy){return d.replace(/(-?[\d.]+) (-?[\d.]+)/g,(m,a,b)=>`${(+a*sx+ox).toFixed(1)} ${(+b*sy+oy).toFixed(1)}`)}
+function pine(x,base,h){let p='';for(let t=0;t<3;t++){const top=base-h+t*h*.28,bot=top+h*.46,hw=h*(.15+t*.07);p+=`M${x} ${top.toFixed(1)} L${(x+hw).toFixed(1)} ${bot.toFixed(1)} L${(x-hw).toFixed(1)} ${bot.toFixed(1)} Z`}return p+`M${x-1.5} ${base-2} h3 v6 h-3 Z`}
+/* -100..100 координат дотор (r=100 бөмбөлөг): бүх дүрс тойрог дотроо багтана */
+function sceneOf(id){
+  const H=hsh('sc'+id),flip=H&1?-1:1,v=(H>>>1)%3;
+  const T=[[[-64,40,40],[-44,42,62],[-22,44,38],[34,44,58],[56,41,46],[74,36,30]],
+           [[-70,36,32],[-50,41,54],[30,44,40],[48,43,66],[68,38,40]],
+           [[-60,40,52],[-38,44,36],[-16,45,50],[46,43,48],[66,39,36]]][v];
+  let fill='';for(const[x,b,h]of T)fill+=pine(x*flip,b+4,Math.min(h*1.5,b+4+62-Math.abs(x)*.25));
+  const dx=v===1?-26:v===2?10:-4,s=.5;
+  fill+=tp(DEER,s*flip,s,flip*(dx-54*s),50-76*s);
+  const stroke=tp(ANTL,s*flip,s,flip*(dx-54*s),50-76*s)+' M-90 50 Q0 64 90 50 M-76 62 Q0 74 76 62';
+  let dots='';seed=(H%2147483646)+1;
+  for(let k=0;k<12;k++){const a=rnd()*Math.PI*2,rr=30+rnd()*55,x=Math.cos(a)*rr,y=-Math.abs(Math.sin(a)*rr)*.95-22,r=1.2+rnd()*2.2;
+    dots+=`M${(x-r).toFixed(1)} ${y.toFixed(1)} a${r.toFixed(1)} ${r.toFixed(1)} 0 1 0 ${(2*r).toFixed(1)} 0 a${r.toFixed(1)} ${r.toFixed(1)} 0 1 0 ${(-2*r).toFixed(1)} 0`}
+  return{fill,stroke,dots,ci:H%WB.length};
+}
+function wbDefs(){return WB.map((c,i)=>`<radialGradient id="wb${i}" cx=".38" cy=".32" r=".8"><stop offset="0" stop-color="${mix(c,.45)}"/><stop offset=".45" stop-color="${c}"/><stop offset=".9" stop-color="${mix(c,-.55)}"/><stop offset="1" stop-color="${mix(c,-.3)}"/></radialGradient>`).join('')+
+  `<linearGradient id="slv" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#c9ced8"/><stop offset=".7" stop-color="#f4f6fa"/><stop offset="1" stop-color="#8e95a3"/></linearGradient>`}
+function ornScene(x,y,r,id){
+  const S=sceneOf(id),k=r/100,X=x.toFixed(1),Y=y.toFixed(1);
+  let g=`<circle cx="${X}" cy="${Y}" r="${r.toFixed(1)}" fill="url(#wb${S.ci})"/>
+  <g transform="translate(${X} ${Y}) scale(${k.toFixed(4)})"><path d="${S.dots}" fill="#fff" opacity=".85"/><path d="${S.fill}" fill="#fff" opacity=".95"/><path d="${S.stroke}" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".9"/></g>
+  <circle cx="${X}" cy="${Y}" r="${r.toFixed(1)}" fill="url(#rim)"/><ellipse cx="${(x-r*.36).toFixed(1)}" cy="${(y-r*.42).toFixed(1)}" rx="${(r*.26).toFixed(1)}" ry="${(r*.15).toFixed(1)}" fill="#fff" opacity=".45" transform="rotate(-35 ${(x-r*.36).toFixed(1)} ${(y-r*.42).toFixed(1)})"/>`;
+  /* мөнгөн малгай + хяруутай навч */
+  const cw=r*.42,ch=r*.24,cy=y-r-ch*.55;
+  for(const sd of[-1,1])for(let j=0;j<3;j++){const lx=x+sd*(cw*.55+j*r*.13),ly=cy+ch*.7+j*r*.03;g+=`<ellipse cx="${lx.toFixed(1)}" cy="${ly.toFixed(1)}" rx="${(r*.13).toFixed(1)}" ry="${(r*.05).toFixed(1)}" fill="${j%2?'#e9edf3':'#ffffff'}" transform="rotate(${sd*(18+j*14)} ${lx.toFixed(1)} ${ly.toFixed(1)})"/>`}
+  g+=`<rect x="${(x-cw/2).toFixed(1)}" y="${cy.toFixed(1)}" width="${cw.toFixed(1)}" height="${ch.toFixed(1)}" rx="${(r*.05).toFixed(1)}" fill="url(#slv)"/><path d="M${(x-cw/2).toFixed(1)} ${(cy+ch*.5).toFixed(1)} h${cw.toFixed(1)}" stroke="#9aa1ae" stroke-width=".8"/>
+  <circle cx="${X}" cy="${(cy-r*.08).toFixed(1)}" r="${(r*.09).toFixed(1)}" fill="none" stroke="url(#slv)" stroke-width="1.6"/>`;
+  return g;
+}
+function ornSceneC(x,y,r,id){
+  const S=sceneOf(id),c=WB[S.ci];
+  const g=cx.createRadialGradient(x-r*.25,y-r*.35,r*.05,x,y,r);g.addColorStop(0,mix(c,.45));g.addColorStop(.45,c);g.addColorStop(.9,mix(c,-.55));g.addColorStop(1,mix(c,-.3));
+  cx.fillStyle=g;cx.beginPath();cx.arc(x,y,r,0,7);cx.fill();
+  cx.save();cx.translate(x,y);cx.scale(r/100,r/100);cx.fillStyle='rgba(255,255,255,.85)';cx.fill(new Path2D(S.dots));cx.fillStyle='rgba(255,255,255,.95)';cx.fill(new Path2D(S.fill));
+  cx.strokeStyle='rgba(255,255,255,.9)';cx.lineWidth=3;cx.lineCap='round';cx.stroke(new Path2D(S.stroke));cx.restore();
+  const h=cx.createRadialGradient(x-r*.38,y-r*.42,0,x-r*.38,y-r*.42,r*.45);h.addColorStop(0,'rgba(255,255,255,.7)');h.addColorStop(1,'rgba(255,255,255,0)');cx.fillStyle=h;cx.beginPath();cx.arc(x,y,r,0,7);cx.fill();
+  const cw=r*.42,ch=r*.24,cy=y-r-ch*.55;
+  cx.fillStyle='#fff';for(const sd of[-1,1])for(let j=0;j<3;j++){cx.save();cx.translate(x+sd*(cw*.55+j*r*.13),cy+ch*.7+j*r*.03);cx.rotate(sd*(18+j*14)*Math.PI/180);cx.beginPath();cx.ellipse(0,0,r*.13,r*.05,0,0,7);cx.fill();cx.restore()}
+  const sg=cx.createLinearGradient(x-cw/2,cy,x+cw/2,cy+ch);sg.addColorStop(0,'#fff');sg.addColorStop(.45,'#c9ced8');sg.addColorStop(.7,'#f4f6fa');sg.addColorStop(1,'#8e95a3');
+  cx.fillStyle=sg;cx.beginPath();cx.roundRect(x-cw/2,cy,cw,ch,r*.05);cx.fill();
+}
+
+function tierPaths(apexY,baseY,cxp,widthAt,tiers){const out=[];for(let t=tiers-1;t>=0;t--){const ay=apexY+t*(baseY-apexY)/(tiers+.6),by=ay+(baseY-apexY)/(tiers-.9),w=widthAt(by)*.92;out.push(`M${cxp} ${ay} L${(cxp-w).toFixed(1)} ${by.toFixed(1)} Q${cxp} ${(by+22).toFixed(1)} ${(cxp+w).toFixed(1)} ${by.toFixed(1)}Z`)}return out}
+const ptw2=y=>Math.max(0,(y-60)/(640-60)*255);
+function ptDefs(){return`<defs><radialGradient id="ptpad"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".55" stop-color="#f4efff" stop-opacity=".6"/><stop offset="1" stop-color="#f4efff" stop-opacity="0"/></radialGradient><radialGradient id="forb"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#ffb3dc" stop-opacity=".85"/><stop offset="1" stop-color="#ff8cc6" stop-opacity="0"/></radialGradient>
+  <radialGradient id="forb2"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#ffe7a0" stop-opacity=".85"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient>${wbDefs()}</defs>`}
+function snowFx(){let g='';seed=77;for(let k=0;k<45;k++){const dur=(8+rnd()*8).toFixed(1);g+=`<g class="fl" style="animation-duration:${dur}s;animation-delay:-${(rnd()*dur).toFixed(1)}s" pointer-events="none"><circle cx="${(rnd()*600).toFixed(0)}" cy="-560" r="${(rnd()*2.2+.8).toFixed(1)}" fill="#fff" opacity="${(rnd()*.5+.5).toFixed(2)}"/></g>`}return g}
+function treeImgTag(st,x,y,s,op){const T=genTree(st);return`<image href="${T.url}" x="${(x-228*s).toFixed(1)}" y="${(y-23*s).toFixed(1)}" width="${(456*s).toFixed(1)}" height="${(608*s).toFixed(1)}" opacity="${op||1}" preserveAspectRatio="none"/>`}
+function ptreeSVG(list,own,st){
+  let g=ptDefs()+'<g pointer-events="none"><ellipse cx="300" cy="650" rx="215" ry="30" fill="url(#ptpad)"/>';
+  g+=treeImgTag(st,300,60,1);
+  seed=29;
+  [[210,280],[350,420],[490,560]].forEach(([y0,y1],k)=>{const w0=ptw2(y0)*.88,w1=ptw2(y1)*.88,x0=k%2?300+w0:300-w0,x1=k%2?300-w1:300+w1;
+    g+=`<path d="M${x0.toFixed(0)} ${y0} Q300 ${(y0+y1)/2+40} ${x1.toFixed(0)} ${y1}" fill="none" stroke="${st==='gold'?'#fff7e0':st==='snow'?'#ffd27a':'#fff7fb'}" stroke-width="7" stroke-linecap="round" stroke-dasharray=".1 11" opacity=".95"/>`});
+  for(let k=0;k<46;k++){const y=110+rnd()*500,w=ptw2(y)*.86,x=300+(rnd()*2-1)*w;g+=`<circle class="fy" cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${(5+rnd()*5).toFixed(0)}" fill="url(#${k%3?'forb2':'forb'})" style="animation-delay:-${(rnd()*3).toFixed(1)}s"/>`}
+  const sp=[];for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,rr=k%2?13:32;sp.push((300+Math.cos(a)*rr).toFixed(1)+' '+(48+Math.sin(a)*rr).toFixed(1))}
+  g+=`<circle cx="300" cy="48" r="64" fill="url(#forb2)" opacity=".7"/><path d="M${sp.join(' L')}Z" fill="url(#gd)" stroke="#fff3c4" stroke-width="1.5"/></g>`;
+  const n=list.length;let rows=3;while(rows*(rows+3)/2<n)rows++;
+  const top=160,bot=600,rh=(bot-top)/rows,r=Math.min(23,rh*.3,280/(rows+2));let k=0;seed=31;
+  for(let row=0;row<rows&&k<n;row++){const cnt=row+2,y=top+rh*(row+.5),half=ptw2(y)*.7;
+    for(let c=0;c<cnt&&k<n;c++,k++){const it=list[k],x=300-half+(2*half)*c/(cnt-1),yy=y+(rnd()*2-1)*rh*.1;
+      g+=`<g class="porn" data-nid="${Number(it.id)}" tabindex="0" role="button" aria-label="Чимэглэл ${k+1}" style="transform-origin:${x.toFixed(0)}px ${(yy-r).toFixed(0)}px">
+        <line x1="${x.toFixed(0)}" y1="${(yy-r-16).toFixed(0)}" x2="${x.toFixed(0)}" y2="${(yy-r*1.3).toFixed(0)}" stroke="#e9edf3" stroke-width="1"/>${ornScene(x,yy,r,it.id)}`;
+      if(it.mine)g+=`<g pointer-events="none"><rect x="${(x-30).toFixed(0)}" y="${(yy+r+4).toFixed(0)}" width="60" height="20" rx="10" fill="url(#gd)"/><text x="${x.toFixed(0)}" y="${(yy+r+18).toFixed(0)}" text-anchor="middle" style="font:800 12px Rubik,sans-serif;fill:#3a1d05">✦ таных</text></g>`;
+      if(own&&!lit)g+=`<text x="${x.toFixed(0)}" y="${(yy+r*.3).toFixed(0)}" text-anchor="middle" style="font:700 ${Math.round(r*.8)}px sans-serif" pointer-events="none">🔒</text>`;
+      g+='</g>'}}
+  if(!n)g+=`<text x="300" y="380" text-anchor="middle" style="font:700 22px Rubik,sans-serif;fill:#fff;paint-order:stroke;stroke:#13284a;stroke-width:5px" pointer-events="none">${own?'Удахгүй чимэглэл өлгөгдөнө ✦':'Анхны чимэглэлийг чи өлгө! ✦'}</text>`;
+  return g;
+}
+/* гацуур сонгох: бүтэн дэлгэцийн шудрах карусель (scroll-snap) */
+let pkIdx=0,pkMode=false,pkBuilt=false,pkRaf=0;
+const ICON_ON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9Z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>',
+      ICON_OFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9Z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
+let snd=true;try{snd=localStorage.getItem('gatsuur_sound')!=='0'}catch(e){}
+let actx=null;
+function audioOn(){if(!snd)return;try{if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume().catch(()=>{})}catch(e){actx=null}}
+function ding(f){if(!snd||!actx||actx.state!=='running')return;try{const t=actx.currentTime;
+  for(const[m,v,d]of[[1,.16,.55],[2.01,.05,.3]]){const o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.setValueAtTime(f*m,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+d+.05)}}catch(e){}}
+function sndUI(){$('ptSound').setAttribute('aria-pressed',String(snd));$('ptSound').innerHTML=snd?ICON_ON:ICON_OFF}
+sndUI();
+$('ptSound').onclick=()=>{snd=!snd;try{localStorage.setItem('gatsuur_sound',snd?'1':'0')}catch(e){}sndUI();if(snd){audioOn();setTimeout(()=>ding(784),30)}};
+$('ptree').addEventListener('pointerdown',audioOn,{passive:true});
+function ptChrome(mode,say,prog){
+  const P=$('ptree');P.classList.add('on');P.classList.toggle('pk',mode==='pick');P.classList.toggle('own',mode==='own');
+  $('ptSay').textContent=say;$('ptProg').style.width=(prog||0)+'%';document.documentElement.style.overflow='hidden';
+  if(!$('ptBg').childElementCount)$('ptBg').innerHTML=wideBG();
+  if(!$('ptSnow').childElementCount){let sd=5,h='';const R=()=>{sd=(sd*16807)%2147483647;return(sd-1)/2147483646};
+    for(let k=0;k<44;k++){const d=(7+R()*9).toFixed(1),z=(2+R()*4).toFixed(1);h+=`<i style="left:${(R()*100).toFixed(1)}%;width:${z}px;height:${z}px;opacity:${(.5+R()*.5).toFixed(2)};animation-duration:${d}s;animation-delay:-${(R()*d).toFixed(1)}s"></i>`}
+    $('ptSnow').innerHTML=h}
+}
+function buildPicker(){if(pkBuilt)return;pkBuilt=true;
+  $('pkTrack').innerHTML=TSTYLES.map((t,i)=>`<div class="pks" data-i="${i}" role="group" aria-label="${esc(t.n)}"><div class="pkt"><img alt="${esc(t.n)}"></div></div>`).join('');
+  $('pkDots').innerHTML=TSTYLES.map((t,i)=>`<button data-dot="${i}" aria-label="${esc(t.n)}"></button>`).join('');
+}
+/* сонгосон гацуурыг шууд, бусдыг нь ойроос нь эхлэн дараалан зурна: дэлгэц гацахгүй */
+function pkImgs(first){const imgs=[...$('pkTrack').querySelectorAll('img')];
+  const order=TSTYLES.map((_,i)=>i).sort((a,b)=>Math.abs(a-first)-Math.abs(b-first));let n=0;
+  const next=()=>{if(n>=order.length)return;const i=order[n++];if(!imgs[i].getAttribute('src'))imgs[i].src=genTree(TSTYLES[i].k).url;setTimeout(next,40)};next()}
+function pkFx(){pkRaf=0;const T=$('pkTrack'),sl=T.children;if(!sl.length)return;const w=sl[0].offsetWidth||1,c=T.scrollLeft/w;
+  for(let i=0;i<sl.length;i++){const d=i-c,a=Math.min(Math.abs(d),1),el=sl[i].firstElementChild;
+    el.style.transform=`translateX(${(-Math.sign(d)*a*34).toFixed(1)}%) scale(${(1-.42*a).toFixed(3)})`;el.style.opacity=(1-.1*a).toFixed(2);sl[i].style.zIndex=String(10-Math.round(Math.abs(d)*3))}
+  const k=Math.max(0,Math.min(TSTYLES.length-1,Math.round(c)));if(k!==pkIdx){pkIdx=k;drawPicker();ding(587+k*60)}}
+function drawPicker(){const t=TSTYLES[pkIdx],cur=people[me]&&people[me].tree_style;
+  $('pkLabel').innerHTML=esc(t.n)+(cur===t.k?'<span class="pkb">Одоогийнх</span>':'');
+  [...$('pkDots').children].forEach((d,i)=>{d.classList.toggle('on',i===pkIdx);d.setAttribute('aria-current',i===pkIdx?'true':'false')})}
+function pkTo(i,smooth){const T=$('pkTrack'),f=T.children[0];if(!f)return;T.scrollTo({left:i*f.offsetWidth,behavior:smooth?'smooth':'auto'})}
+function pkGo(d){pkTo((pkIdx+d+TSTYLES.length)%TSTYLES.length,true)}
+function openPicker(){
+  pkMode=true;const cur=people[me]&&people[me].tree_style;pkIdx=Math.max(0,TSTYLES.findIndex(t=>t.k===(cur||'green')));
+  ptChrome('pick','Аль нь чамд таалагдав? Шудраад сонго!',50);
+  $('ptName').textContent='Ямар гацуур таалагдав?';$('ptSub').textContent='Шудраад сонго. Дараа нь солиход болно.';$('ptMsg').textContent='';
+  $('ptActs').innerHTML='<button class="gold" data-pt="choose">Үргэлжлүүлэх</button>';
+  buildPicker();drawPicker();pkImgs(pkIdx);
+  requestAnimationFrame(()=>{pkTo(pkIdx,false);pkFx()});
+}
+$('pkPrev').onclick=()=>pkGo(-1);$('pkNext').onclick=()=>pkGo(1);
+$('pkTrack').addEventListener('scroll',()=>{if(!pkRaf)pkRaf=requestAnimationFrame(pkFx)},{passive:true});
+$('pkTrack').addEventListener('click',e=>{const s=e.target.closest('.pks');if(s&&+s.dataset.i!==pkIdx)pkTo(+s.dataset.i,true)});
+$('pkDots').addEventListener('click',e=>{const b=e.target.closest('[data-dot]');if(b)pkTo(+b.dataset.dot,true)});
+window.addEventListener('resize',()=>{if(pkMode)requestAnimationFrame(()=>{pkTo(pkIdx,false);pkFx()})});
+async function choosePick(){
+  const st=TSTYLES[pkIdx].k,b=$('ptActs').querySelector('[data-pt="choose"]');$('ptMsg').textContent='Хадгалж байна…';if(b)b.disabled=true;
+  const{data,error}=await sb.rpc('set_my_tree',{st});if(b)b.disabled=false;
+  if(error||!data){$('ptMsg').textContent=error&&/set_my_tree/.test(error.message||'')?'Шинэчлэлт хийгдээгүй байна (supabase-update-6.sql).':errMsg(error)||'Хадгалж чадсангүй.';return}
+  ding(880);setTimeout(()=>ding(1175),120);
+  people[me].tree_style=st;pkMode=false;openTree(me);
+}
+
+async function openTree(pid){
+  if(!people[pid])return;
+  ptPid=pid;const own=pid===me;pkMode=false;
+  if(own&&!people[me].tree_style){openPicker();return}
+  ptChrome(own?'own':'other',own?(lit?'Гацуур чинь асчээ! Чимэглэл дээр дарж урмын үгээ уншаарай.':'Хамт олон чинь энд чимэглэл өлгөнө. Гацуур асахад нээгдэнэ!'):(me?'Энэ гацуурт урмын үгээ бичээд чимэглэл өлгөөрэй!':'Чимэглэл өлгөхийн тулд эхлээд нэрээ сонгоорой.'),own?100:0);
+  $('ptName').textContent=own?'Миний гацуур':nm(pid)+'-ийн гацуур';
+  $('ptSub').textContent='Ачаалж байна…';$('ptActs').innerHTML='';$('ptMsg').textContent='';
+  $('ptree').classList.add('on');$('ptSvg').innerHTML='';
+  const{data,error}=await sb.rpc('tree_of',{pid});
+  if(ptPid!==pid)return;
+  if(error){$('ptSub').textContent=errMsg(error)||'Ачаалж чадсангүй.';return}
+  ptList=data||[];
+  if(own&&lit&&!inboxMap){const r=await sb.rpc('my_inbox');inboxMap={};(r.data||[]).forEach(m=>inboxMap[m.id]=m)}
+  $('ptSvg').innerHTML=ptreeSVG(ptList,own,people[pid].tree_style||'green');
+  const n=ptList.length,mineN=ptList.some(x=>x.mine);
+  $('ptSub').textContent=own?(lit?`${n} чимэглэл · дээр нь дарж уншаарай`:`${n} чимэглэл өлгөгдсөн · гацуур асахад нээгдэнэ 🔒`)
+    :`${n} чимэглэл`+(lit?'':' · урмын үгийг зөвхөн эзэн нь гацуур асахад уншина');
+  let a='';
+  if(own){if(lit&&n)a+=`<button class="gold" data-pt="story">✦ Story болгох</button>`;a+=`<button class="sec" data-pt="pick">🎄 Гацуураа солих</button>`}
+  else if(!me)a+=`<button class="pri" data-pt="join">Чимэглэл өлгөхийн тулд нэрээ сонго</button>`;
+  else a+=`<button class="pri" data-pt="write">${mineN?'Миний чимэглэлийг засах':'＋ Чимэглэл өлгөх'}</button>`;
+  $('ptActs').innerHTML=a;
+}
+function closeTree(){$('ptree').classList.remove('on','pk','own');ptPid=null;pkMode=false;document.documentElement.style.overflow=''}
+$('ptClose').onclick=()=>{if(pkMode&&me&&people[me]&&people[me].tree_style)openTree(me);else closeTree()};
+$('ptree').addEventListener('click',e=>{
+  if(e.target.id==='ptree'){closeTree();return}
+  const b=e.target.closest('[data-pt]');
+  if(b){const a=b.dataset.pt;if(a==='pick'){openPicker();return}if(a==='choose'){choosePick();return}if(a==='cancelpk'){openTree(me);return}if(a==='write')open(ptPid);else if(a==='story')openStory();else if(a==='join'){closeTree();needJoin()}return}
+  if(pkMode)return;
+  const o=e.target.closest('.porn');if(!o)return;
+  const id=Number(o.dataset.nid),it=ptList.find(x=>Number(x.id)===id);if(!it)return;
+  if(ptPid===me){
+    if(!lit){$('ptMsg').textContent='🔒 Гацуур асахад энэ чимэглэлийн урмын үгийг уншина.';return}
+    const m=inboxMap&&inboxMap[id];if(!m)return;
+    const mm={t:m.body,w:m.word||'',a:m.anon,name:m.author_name||'Хамтрагч'};
+    show(`<h3>${m.anon?'Нэрээ нуусан':esc(mm.name)} ${hearts(mm)}</h3><p style="font-size:20px;line-height:1.5;margin:10px 0">${esc(m.body)}</p>${m.word?`<p><span class="chip on" style="display:inline-flex;align-items:center">${esc(m.word)}</span></p>`:''}<div class="acts"><button class="sec" data-x="close">Хаах</button></div>`);
+  }else if(it.mine)open(ptPid);
+  else $('ptMsg').textContent='Энэ бол хамтрагчийн өлгөсөн чимэглэл. Урмын үгийг зөвхөн '+nm(ptPid)+' уншина ✦';
+});
+
+/* story-ийн нүүрэнд: тухайн хүний өөрийн гацуур, ирсэн урам бүр нэг чимэглэл */
+function treeC(ids){
+  const X=540,top=320,bot=860,tw2=y=>Math.max(0,(y-top+20)/(bot-top+20)*320);
+  let g=cx.createRadialGradient(X,600,20,X,600,420);g.addColorStop(0,'rgba(255,150,205,.32)');g.addColorStop(1,'rgba(255,207,122,0)');cx.fillStyle=g;cx.fillRect(X-440,180,880,820);
+  cx.fillStyle='#5a3a22';cx.fillRect(X-22,bot-20,44,50);
+  seed=5;
+  let gg=cx.createLinearGradient(X-320,0,X+320,0);gg.addColorStop(0,'#3a0d2c');gg.addColorStop(.48,'#8a2a63');gg.addColorStop(1,'#2f0a24');
+  {const T=genTree((people[me]&&people[me].tree_style)||'green'),sc=(bot-top+26)/740;cx.drawImage(T.cv,X-300*sc,top-26-20*sc,600*sc,800*sc)}
+  /* сувдан гинж */
+  cx.strokeStyle='#fff7fb';cx.lineWidth=8;cx.setLineDash([.1,13]);
+  [[470,540],[610,680],[750,820]].forEach(([y0,y1],k)=>{const w0=tw2(y0)*.6,w1=tw2(y1)*.6,x0=k%2?X+w0:X-w0,x1=k%2?X-w1:X+w1;cx.beginPath();cx.moveTo(x0,y0);cx.quadraticCurveTo(X,(y0+y1)/2+40,x1,y1);cx.stroke()});
+  cx.setLineDash([]);
+  /* ягаан-алтан гэрэл */
+  for(let k=0;k<40;k++){const y=top+50+rnd()*(bot-top-70),w=tw2(y)*.6,x=X+(rnd()*2-1)*w,c=k%3?'#ffe7a0':'#ffb3dc';
+    const r=cx.createRadialGradient(x,y,0,x,y,13);r.addColorStop(0,'#fff');r.addColorStop(.3,c);r.addColorStop(1,'rgba(0,0,0,0)');cx.fillStyle=r;cx.beginPath();cx.arc(x,y,13,0,7);cx.fill()}
+  /* од */
+  cx.fillStyle=goldGrad(X-40,top-60,X+40,top+20);cx.beginPath();for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,rr=k%2?14:36;cx.lineTo(X+Math.cos(a)*rr,top-22+Math.sin(a)*rr)}cx.closePath();cx.fill();
+  /* чимэглэлүүд */
+  const n=ids.length;let rows=3;while(rows*(rows+3)/2<n)rows++;
+  const t0=top+80,t1=bot-30,rh=(t1-t0)/rows,R=Math.min(22,rh*.3,260/(rows+2));let k=0;seed=9;
+  for(let row=0;row<rows&&k<n;row++){const cnt=row+2,y=t0+rh*(row+.5),half=tw2(y)*.6;
+    for(let c=0;c<cnt&&k<n;c++,k++){const x=X-half+(2*half)*c/(cnt-1),yy=y+(rnd()*2-1)*rh*.1,col=COLS[ncol(ids[k])];
+      cx.strokeStyle='#e9edf3';cx.lineWidth=1.2;cx.beginPath();cx.moveTo(x,yy-R-14);cx.lineTo(x,yy-R*1.3);cx.stroke();ornSceneC(x,yy,R,ids[k])}}
+}
+
+/* ===== STORY: «Шөнийн тэнгэр ба алт» — шинэ оны мэндчилгээний карт =====
+   Бүх хүнд ижил: шөнийн хөх тэнгэр, алтан хүрээ, алхан хээ.
+   Хүн бүрт өөр: бөмбөлөг (өнгө+хээ), туйлын туяаны байрлал, дэвсгэр дээрх хээний тор, картын өнгө. */
+const YEAR=new Date().getMonth()===11?new Date().getFullYear()+1:new Date().getFullYear();
+const W_=1080,H_=1920,GOLD='#f3d58a',INK='#2a1f12',CREAM='#fffaf0';
+function theme(){
+  const i=ci(people[me]&&people[me].color),st=style(me||'x',i),H=hsh((me||'x')+'bg');
+  return{i,st,base:COLS[i],ac:st.ac,H,dark:mix(COLS[i],-.5)};
+}
+const rgba=(h,a)=>{const n=parseInt(h.slice(1),16);return`rgba(${n>>16},${n>>8&255},${n&255},${a})`};
+function goldGrad(x0,y0,x1,y1){const g=cx.createLinearGradient(x0,y0,x1,y1);g.addColorStop(0,'#fff3c4');g.addColorStop(.35,'#d9a441');g.addColorStop(.65,'#f6dc8e');g.addColorStop(1,'#a8741c');return g}
+function bgPaint(){
+  const W=W_,Hh=H_,T=theme();
+  let g=cx.createLinearGradient(0,0,0,Hh);g.addColorStop(0,'#16306b');g.addColorStop(.45,'#0d1d47');g.addColorStop(1,'#070e26');
+  cx.fillStyle=g;cx.fillRect(0,0,W,Hh);
+  seed=(T.H%2147483646)+1;
+  /* туйлын туяа: зууван зөөлөн толбо */
+  const band=(x,y,sx,sy,c,a)=>{cx.save();cx.translate(x,y);cx.scale(sx,sy);const r=cx.createRadialGradient(0,0,0,0,0,200);r.addColorStop(0,rgba(c,a));r.addColorStop(1,rgba(c,0));cx.fillStyle=r;cx.beginPath();cx.arc(0,0,200,0,7);cx.fill();cx.restore()};
+  band(200+rnd()*680,260+rnd()*200,3.2,.9,'#3effc1',.28);
+  band(200+rnd()*680,420+rnd()*220,3,.8,'#b07cff',.26);
+  band(540,1650,3.4,1.4,'#3ee6ff',.12);
+  /* алтлаг дулаан туяа голд */
+  band(540,760,2.2,2.2,'#ffcf7a',.16);
+  /* одод */
+  for(let k=0;k<170;k++){cx.globalAlpha=.25+rnd()*.6;cx.fillStyle='#fff';cx.beginPath();cx.arc(rnd()*W,rnd()*Hh,rnd()*1.8+.4,0,7);cx.fill()}
+  cx.globalAlpha=1;
+  for(let k=0;k<10;k++){const x=rnd()*W,y=rnd()*Hh,s=6+rnd()*10;cx.fillStyle=rgba('#ffffff',.5+rnd()*.4);
+    cx.beginPath();cx.moveTo(x,y-s);cx.lineTo(x+s*.22,y-s*.22);cx.lineTo(x+s,y);cx.lineTo(x+s*.22,y+s*.22);cx.lineTo(x,y+s);cx.lineTo(x-s*.22,y+s*.22);cx.lineTo(x-s,y);cx.lineTo(x-s*.22,y-s*.22);cx.closePath();cx.fill()}
+  /* хувийн хээний тор */
+  cx.save();cx.strokeStyle='rgba(243,213,138,.06)';cx.lineWidth=1.3;cx.lineCap='round';cx.lineJoin='round';
+  const P=new Path2D(MOT[T.st.mot]),step=180;cx.translate(W/2,Hh/2);cx.rotate(-12*Math.PI/180);
+  for(let y=-1300;y<=1300;y+=step)for(let x=-1100;x<=1100;x+=step){cx.save();cx.translate(x+(Math.round(y/step)%2?step/2:0),y);cx.scale(2.6,2.6);cx.stroke(P);cx.restore()}
+  cx.restore();
+  frame();
+  return T;
+}
+/* алтан хүрээ: давхар шугам + алхан хээтэй хүрээ + булангийн өлзий */
+function frame(){
+  const W=W_,Hh=H_,o=38,i=62,gg=goldGrad(0,0,W,Hh);
+  cx.strokeStyle=gg;cx.lineWidth=3;cx.strokeRect(o,o,W-2*o,Hh-2*o);
+  cx.lineWidth=1.4;cx.strokeRect(i,i,W-2*i,Hh-2*i);
+  const key=new Path2D('M0 15 H4 V5 H14 V11 H9');cx.lineWidth=1.8;cx.lineCap='square';
+  const run=(x0,y0,len,rot)=>{cx.save();cx.translate(x0,y0);cx.rotate(rot);for(let t=46;t<len-46;t+=18){cx.save();cx.translate(t,-1);cx.stroke(key);cx.restore()}cx.restore()};
+  run(o,o+3,W-2*o,0);run(W-o,Hh-o-3,W-2*o,Math.PI);run(o+3,Hh-o,Hh-2*o,-Math.PI/2);run(W-o-3,o,Hh-2*o,Math.PI/2);
+  for(const[x,y]of[[o+12,o+12],[W-o-12,o+12],[o+12,Hh-o-12],[W-o-12,Hh-o-12]]){
+    cx.fillStyle='#0d1d47';cx.beginPath();cx.arc(x,y,24,0,7);cx.fill();cx.strokeStyle=gg;cx.lineWidth=2.5;cx.stroke();
+    cx.save();cx.translate(x,y);cx.scale(1.55,1.55);cx.lineWidth=1.3;cx.lineCap='round';cx.lineJoin='round';cx.stroke(new Path2D(MOT[0]));cx.restore()}
+}
+function chrome(T,label){
+  cx.textAlign='center';
+  if(logoImg){cx.save();cx.fillStyle='#fff';cx.beginPath();cx.arc(540,150,56,0,7);cx.fill();cx.strokeStyle=goldGrad(484,94,596,206);cx.lineWidth=4;cx.stroke();cx.clip();
+    const s=Math.min(96/logoImg.width,96/logoImg.height);cx.drawImage(logoImg,540-logoImg.width*s/2,150-logoImg.height*s/2,logoImg.width*s,logoImg.height*s);cx.restore()}
+  else{cx.fillStyle=goldGrad(490,100,590,200);cx.beginPath();for(let k=0;k<16;k++){const a=-Math.PI/2+k*Math.PI/8,r=k%2?18:46;cx.lineTo(540+Math.cos(a)*r,150+Math.sin(a)*r)}cx.closePath();cx.fill()}
+  cx.fillStyle=GOLD;cx.font='700 26px Rubik';
+  const t=`ШИНЭ ОНЫ МЭНД  ·  ${YEAR}`;spaced(t,540,250,6);
+  if(label){cx.fillStyle='rgba(255,255,255,.7)';cx.font='600 26px Rubik';cx.fillText(label,540,296)}
+  cx.fillStyle=GOLD;cx.font='400 44px Lobster';cx.fillText('Гацуурын бөмбөлөг',540,1790);
+  cx.fillStyle='rgba(255,255,255,.5)';cx.font='500 24px Rubik';cx.fillText(location.host||'',540,1830);
+}
+function spaced(t,x,y,sp){const w=[...t].reduce((a,ch)=>a+cx.measureText(ch).width+sp,-sp);let px=x-w/2;cx.textAlign='left';for(const ch of t){cx.fillText(ch,px,y);px+=cx.measureText(ch).width+sp}cx.textAlign='center'}
+function divider(y,c){const gg=goldGrad(360,y,720,y);cx.strokeStyle=gg;cx.lineWidth=2;cx.beginPath();cx.moveTo(380,y);cx.lineTo(515,y);cx.moveTo(565,y);cx.lineTo(700,y);cx.stroke();
+  cx.fillStyle=c||gg;cx.beginPath();cx.moveTo(540,y-11);cx.lineTo(551,y);cx.lineTo(540,y+11);cx.lineTo(529,y);cx.closePath();cx.fill()}
+function chips(words,y,T){
+  const mx=words.length?words[0][1]:1,rows=[[]];let lw=0;
+  for(const[w,c]of words.slice(0,10)){const f=Math.round(30+c/mx*14);cx.font=`700 ${f}px Rubik`;const pw=cx.measureText(w).width+f*1.2;
+    if(lw+pw>880&&rows[rows.length-1].length){rows.push([]);lw=0}rows[rows.length-1].push([w,c,f,pw]);lw+=pw+14}
+  for(const r of rows){if(y>1700)break;const tot=r.reduce((a,x)=>a+x[3],0)+14*(r.length-1);let x=540-tot/2;const hh=Math.max(...r.map(z=>z[2]))*1.75;
+    for(const[w,c,f,pw]of r){const top=c===mx;cx.beginPath();cx.roundRect(x,y,pw,f*1.75,f*.875);
+      if(top){cx.fillStyle=goldGrad(x,y,x+pw,y+f*1.75);cx.fill()}else{cx.fillStyle='rgba(255,255,255,.06)';cx.fill();cx.strokeStyle=rgba(GOLD,.7);cx.lineWidth=2;cx.stroke()}
+      cx.font=`700 ${f}px Rubik`;cx.fillStyle=top?INK:'#fff';cx.textAlign='left';cx.fillText(w,x+f*.6,y+f*1.2);x+=pw+14}
+    y+=hh+14}
+  cx.textAlign='center';
+}
+function fitFont(t,maxW,start,min,weight,fam){let f=start;cx.font=`${weight} ${f}px ${fam}`;while(cx.measureText(t).width>maxW&&f>min){f-=2;cx.font=`${weight} ${f}px ${fam}`}return f}
+function paint(){
+  const s=slides[si],T=bgPaint(),nMsg=slides.filter(x=>x.type==='msg').length;
+  cx.textAlign='center';
+  if(s.type==='cover'){
+    chrome(T,'');
+    treeC(s.ids);
+    cx.fillStyle='rgba(255,255,255,.75)';cx.font='500 34px Rubik';cx.fillText('Хамт олноос',540,955);
+    const f=fitFont(nm(me),860,104,56,'400','Lobster');cx.fillStyle=goldGrad(200,970,880,1090);cx.fillText(nm(me),540,1055);
+    divider(1105);
+    cx.fillStyle='#fff';cx.font='800 170px Rubik';cx.fillText(String(s.n),540,1285);
+    cx.font='600 50px Rubik';cx.fillStyle='#fff';cx.fillText('урамтай үг',540,1355);
+    cx.font='400 32px Rubik';cx.fillStyle='rgba(255,255,255,.65)';cx.fillText('Хамт олон намайг ингэж хардаг',540,1408);
+    chips(s.words,1455,T);
+  }else if(s.type==='all'){
+    chrome(T,s.of>1?`${s.p} / ${s.of}`:'');
+    cx.fillStyle=goldGrad(300,340,780,400);cx.font='400 76px Lobster';cx.fillText('Хамт олны урам',540,390);
+    cx.fillStyle='rgba(255,255,255,.8)';cx.font='500 32px Rubik';cx.fillText(nm(me),540,440);
+    paintAll(s,T);
+  }else{
+    const k=slides.indexOf(s)-slides.findIndex(x=>x.type==='msg')+1;
+    chrome(T,`${k} / ${nMsg}`);
+    const m=s.m,x0=100,x1=980,y0=500,y1=1690;
+    /* цаасан карт */
+    cx.save();cx.shadowColor='rgba(0,0,0,.45)';cx.shadowBlur=40;cx.shadowOffsetY=14;
+    let g=cx.createLinearGradient(0,y0,0,y1);g.addColorStop(0,CREAM);g.addColorStop(1,mix(T.base,.9));
+    cx.fillStyle=g;cx.beginPath();cx.roundRect(x0,y0,x1-x0,y1-y0,30);cx.fill();cx.restore();
+    cx.strokeStyle=goldGrad(x0,y0,x1,y1);cx.lineWidth=2.5;cx.beginPath();cx.roundRect(x0+16,y0+16,x1-x0-32,y1-y0-32,20);cx.stroke();
+    cx.lineWidth=1;cx.beginPath();cx.roundRect(x0+24,y0+24,x1-x0-48,y1-y0-48,15);cx.stroke();
+    cx.strokeStyle=mix(T.base,-.15);cx.lineWidth=2.6;cx.lineCap='square';
+    for(const[px,py,rot]of[[x0+30,y0+30,0],[x1-30,y0+30,Math.PI/2],[x1-30,y1-30,Math.PI],[x0+30,y1-30,-Math.PI/2]]){cx.save();cx.translate(px,py);cx.rotate(rot);cx.scale(1.3,1.3);cx.stroke(CORNER);cx.restore()}
+    ornC(540,y0-10,78,T.i,me,300);
+    /* бичиг */
+    let f=70,lines;
+    for(;f>=38;f-=2){cx.font=`700 ${f}px Rubik`;lines=wrap(m.t,700);if(lines.length*f*1.3<=700)break}
+    const lh=f*1.3,tot=150+lines.length*lh+(m.w?110:0)+120;let y=Math.max(y0+110,y0+(y1-y0-tot)/2+40);
+    cx.fillStyle=mix(T.base,-.1);cx.font='400 190px Lobster';cx.fillText('“',540,y+120);y+=150;
+    cx.font=`700 ${f}px Rubik`;cx.fillStyle=INK;lines.forEach((l,j)=>cx.fillText(l,540,y+lh*(j+.8)));
+    y+=lh*lines.length+50;
+    if(m.w){cx.font='700 38px Rubik';const pw=cx.measureText(m.w).width+48;cx.fillStyle=goldGrad(540-pw/2,y,540+pw/2,y+64);cx.beginPath();cx.roundRect(540-pw/2,y,pw,64,32);cx.fill();cx.fillStyle=INK;cx.fillText(m.w,540,y+45);y+=110}
+    divider(y+10,mix(T.base,-.1));
+    const who='— '+(m.a?'Нэрээ нуусан':m.name);cx.font='700 40px Rubik';const em=' '+hearts(m);
+    const ww=cx.measureText(who).width;cx.font='44px Rubik';const ew=cx.measureText(em).width;
+    cx.textAlign='left';cx.font='700 40px Rubik';cx.fillStyle=T.dark;cx.fillText(who,540-(ww+ew)/2,y+80);cx.font='44px Rubik';cx.fillText(em,540-(ww+ew)/2+ww,y+82);
+  }
+  cx.textAlign='center';
+  $('bars').innerHTML=slides.map((_,i)=>`<i class="${i<=si?'on':''}"></i>`).join('');
+}
+
+/* ---------- нэг хуудсанд олон мессеж: 2 баганат хавтгай ---------- */
+const CW=445,CGAP=30,CX0=80,CY0=485,CY1=1735,CFS=32,CLH=43,CPAD=28;
+function cardOf(m){
+  cx.font=`600 ${CFS}px Rubik`;let ls=wrap(m.t,CW-92);
+  if(ls.length>6){ls=ls.slice(0,6);ls[5]=ls[5].replace(/\s*\S{0,3}$/,'')+'…'}
+  return{m,ls,h:CPAD+ls.length*CLH+84+CPAD}
+}
+function pack(list){
+  /* хуудас бүрийг аль болох дүүргэнэ: багтахгүй картыг дараагийн хуудсанд үлдээж, ард нь байгаа богинохонуудыг оруулна */
+  let rest=list.map(cardOf);const pages=[];
+  while(rest.length){
+    const cols=[CY0,CY0],items=[],left=[];
+    for(const c of rest){
+      const k=cols[0]<=cols[1]?0:1,o=1-k;
+      if(cols[k]+c.h<=CY1){items.push({...c,x:CX0+k*(CW+CGAP),y:cols[k]});cols[k]+=c.h+22}
+      else if(cols[o]+c.h<=CY1){items.push({...c,x:CX0+o*(CW+CGAP),y:cols[o]});cols[o]+=c.h+22}
+      else left.push(c);
+    }
+    if(!items.length){const c=left.shift();items.push({...c,x:CX0,y:CY0})}
+    pages.push(items);rest=left;
+  }
+  return pages;
+}
+/* хайр дүүрэн эможи: мессеж бүрт өөр хослол (2–3 ширхэг) */
+const LOVE=['❤️','💖','💕','💗','💞','🥰','😍','🤗','✨','🌟','🎄','🎁','💐','☃️','❄️','🫶','😊','🌸'];
+function hearts(m){const H=hsh((m.name||'')+'|'+m.t);const n=2+(H%2);let out=[];for(let k=0;k<n;k++){const e=LOVE[(H>>>(4+k*5))%LOVE.length];if(!out.includes(e))out.push(e)}return out.join(' ')}
+const CORNER=new Path2D('M0 22 V0 H22 M6 22 V6 H22 M11 17 V11 H17');
+function paintAll(s,T){
+  /* цагаан карт + Монгол алхан хээтэй булан, давхар нарийн хүрээ */
+  const auth=T.dark,line=mix(T.base,-.15),tint=mix(T.base,.9),P=new Path2D(MOT[T.st.mot]);
+  for(const it of s.items){
+    const x=it.x,y=it.y,w=CW,h=it.h;
+    cx.save();cx.shadowColor='rgba(10,6,30,.35)';cx.shadowBlur=26;cx.shadowOffsetY=10;
+    let g=cx.createLinearGradient(0,y,0,y+h);g.addColorStop(0,CREAM);g.addColorStop(1,tint);
+    cx.fillStyle=g;cx.beginPath();cx.roundRect(x,y,w,h,22);cx.fill();cx.restore();
+    /* давхар хүрээ */
+    cx.strokeStyle=goldGrad(x,y,x+w,y+h);cx.lineWidth=1.8;cx.beginPath();cx.roundRect(x+9,y+9,w-18,h-18,15);cx.stroke();
+    cx.strokeStyle=rgba('#c9973a',.35);cx.lineWidth=1;cx.beginPath();cx.roundRect(x+14,y+14,w-28,h-28,11);cx.stroke();
+    /* булангийн алхан хээ */
+    cx.strokeStyle=line;cx.lineWidth=2.2;cx.lineCap='square';
+    for(const[cxp,cyp,rot]of[[x+16,y+16,0],[x+w-16,y+16,Math.PI/2],[x+w-16,y+h-16,Math.PI],[x+16,y+h-16,-Math.PI/2]]){
+      cx.save();cx.translate(cxp,cyp);cx.rotate(rot);cx.stroke(CORNER);cx.restore()}
+    /* дээд голд хувийн хээ */
+    cx.save();cx.fillStyle='#fff';cx.beginPath();cx.arc(x+w/2,y+9,15,0,7);cx.fill();
+    cx.translate(x+w/2,y+9);cx.scale(1.25,1.25);cx.strokeStyle=T.base;cx.lineWidth=1.4;cx.lineCap='round';cx.lineJoin='round';cx.stroke(P);cx.restore();
+    /* бичиг */
+    cx.textAlign='left';cx.fillStyle=INK;cx.font=`600 ${CFS}px Rubik`;
+    it.ls.forEach((l,i)=>cx.fillText(l,x+46,y+CPAD+CLH*i+42));
+    cx.fillStyle=auth;cx.font='700 25px Rubik';
+    const em=' '+hearts(it.m),ew=cx.measureText(em).width;
+    let an='— '+(it.m.a?'Нэрээ нуусан':it.m.name);
+    while(cx.measureText(an).width+ew>w-92&&an.length>4)an=an.slice(0,-2)+'…';
+    cx.fillText(an,x+46,y+h-40);cx.fillText(em,x+46+cx.measureText(an).width,y+h-40);
+  }
+}
+async function openStory(){
+  $('story').classList.add('on');close();
+  $('smsg').textContent='Ачаалж байна…';
+  const{data,error}=await sb.rpc('my_inbox');
+  if(error){$('smsg').textContent=errMsg(error);return}
+  const list=(data||[]).map((r,k)=>({id:r.id??('x'+k),t:r.body,w:r.word||'',a:r.anon,name:r.author_name||'Хамтрагч'}));
+  const words={};for(const m of list){const w=(m.w||'').trim().toLowerCase();if(w)words[w]=(words[w]||0)+1}
+  try{await Promise.all(['400 64px Lobster','500 40px Rubik','600 40px Rubik','700 40px Rubik','800 40px Rubik','900 40px Rubik'].map(f=>document.fonts.load(f)))}catch(e){}
+  const pages=list.length?pack(list):[];
+  slides=[{type:'cover',ids:list.map(m=>m.id),n:list.length,words:Object.entries(words).sort((a,b)=>b[1]-a[1])},
+    ...pages.map((items,i)=>({type:'all',items,p:i+1,of:pages.length})),
+    ...list.map(m=>({type:'msg',m}))];
+  si=0;
+  await getLogo();paint();
+  $('sShare').hidden=!(navigator.canShare&&navigator.canShare({files:[new File(['x'],'a.png',{type:'image/png'})]}));
+  $('smsg').textContent=pages.length?`${list.length} мессеж ${pages.length} хуудсанд багтлаа, дараа нь тус бүрээр нь. `+($('sShare').hidden?'Аль ч хуудсыг татаж болно.':'«Хуваалцах» → Facebook.'):'Одоогоор мессеж ирээгүй байна.';
+}
+const go=d=>{if(!slides.length)return;si=Math.max(0,Math.min(slides.length-1,si+d));paint()};
+$('sPrev').onclick=$('sPrev2').onclick=()=>go(-1);
+$('sNext').onclick=$('sNext2').onclick=()=>go(1);
+$('sClose').onclick=()=>$('story').classList.remove('on');
+async function storyBlob(){
+  let blob=null;
+  try{blob=await new Promise(r=>cv.toBlob(r,'image/png'))}catch(e){}
+  if(!blob){logoImg=null;logoFor='';paint();try{blob=await new Promise(r=>cv.toBlob(r,'image/png'))}catch(e){}}
+  return blob;
+}
+$('sSave').onclick=async()=>{
+  const M=$('smsg'),blob=await storyBlob();
+  if(!blob){M.textContent='Зураг үүсгэж чадсангүй. Дэлгэцийн зураг аваарай.';return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`gatsuur-story-${si+1}.png`;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
+  M.textContent='Зураг татагдлаа. Facebook-ээ нээгээд story-доо оруулаарай ✦';
+};
+$('sShare').onclick=async()=>{
+  const M=$('smsg'),blob=await storyBlob();
+  if(!blob){M.textContent='Зураг үүсгэж чадсангүй.';return}
+  try{await navigator.share({files:[new File([blob],`gatsuur-story-${si+1}.png`,{type:'image/png'})]})}
+  catch(e){if(e&&e.name!=='AbortError')M.textContent='Хуваалцаж чадсангүй. «Татах»-ыг ашиглана уу.'}
+};
+document.addEventListener('keydown',e=>{
+  if($('story').classList.contains('on')){if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1);if(e.key==='Escape')$('story').classList.remove('on');return}
+  const mOn=$('modal').classList.contains('on');
+  if(e.key==='Escape'){if(mOn)close();else if($('ptree').classList.contains('on'))$('ptClose').click();return}
+  if(pkMode&&!mOn&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){e.preventDefault();pkGo(e.key==='ArrowRight'?1:-1);return}
+  if(e.key==='Enter'&&e.target.classList&&e.target.classList.contains('orn'))openTree(e.target.dataset.id)});
+$('q').addEventListener('input',drawGrid);
+
+scene();drawTop();render();
+
+(async()=>{
+  if(!window.supabase||!/^https:\/\/[^/]+$/.test(SUPABASE_URL)||!SUPABASE_ANON_KEY||/ТАНЫ/.test(SUPABASE_URL+SUPABASE_ANON_KEY)){$('status').textContent='Supabase-ийн тохиргоо хийгдээгүй байна.';render();return}
+  sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+  try{
+    const{data:{session}}=await sb.auth.getSession();uid=session?session.user.id:null;
+    await loadPeople();await Promise.all([loadCounts(),loadCfg(),loadMine(),loadTops()]);await loadAdmin();
+    $('status').textContent='';
+  }catch(e){$('status').textContent='Холбогдож чадсангүй: '+errMsg(e)}
+  render();
+  let t=null;const later=f=>{clearTimeout(t);t=setTimeout(async()=>{try{await f()}catch(e){}render()},300)};
+  sb.channel('gatsuur')
+    .on('postgres_changes',{event:'*',schema:'public',table:'people'},()=>later(async()=>{await loadPeople();await loadProg()}))
+    .on('postgres_changes',{event:'*',schema:'public',table:'config'},()=>later(loadCfg))
+    .subscribe();
+  setInterval(async()=>{if(document.hidden)return;try{await Promise.all([loadCounts(),loadProg(),loadTops()]);render()}catch(e){}},20000);
+})();
+}
+
+</script>
+</body>
+</html>
